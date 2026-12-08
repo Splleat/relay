@@ -16,7 +16,7 @@ class GetSpaceUseCase(
 
     @Transactional(readOnly = true)
     fun execute(userId: Long, spaceId: Long): SpaceResult {
-        spaceMemberService.getSpaceMember(userId, spaceId)
+        spaceMemberService.validateSpaceMember(userId, spaceId)
 
         val space = spaceService.getSpace(spaceId)
 

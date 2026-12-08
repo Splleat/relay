@@ -40,4 +40,11 @@ class SpaceMemberService(
             throw BusinessException(SpaceMemberErrorCode.NOT_FOUND)
         }
     }
+
+    @Transactional(readOnly = true)
+    fun validateSpaceMember(userId: Long, spaceId: Long) {
+        if (!repository.existsByUserIdAndSpaceId(userId, spaceId)) {
+            throw BusinessException(SpaceMemberErrorCode.NOT_FOUND)
+        }
+    }
 }
