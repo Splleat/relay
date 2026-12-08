@@ -9,8 +9,11 @@ import me.splleat.relay.app.rest.channel.dto.CreateSpaceChannelRequest
 import me.splleat.relay.core.application.channel.GetChannelUseCase
 import me.splleat.relay.core.application.channel.OpenDirectChannelUseCase
 import me.splleat.relay.core.application.channel.CreateSpaceChannelUseCase
+import me.splleat.relay.core.application.channel.GetDirectChannelListUseCase
 import me.splleat.relay.core.application.channel.dto.ChannelMemberResult
 import me.splleat.relay.core.application.channel.dto.ChannelResult
+import me.splleat.relay.core.application.channel.dto.DirectChannelListResult
+import me.splleat.relay.core.application.channel.dto.DirectChannelResult
 import me.splleat.relay.core.application.channel.dto.OpenDirectChannelCommand
 import me.splleat.relay.core.application.channel.dto.CreateSpaceChannelCommand
 import me.splleat.relay.core.application.channel.dto.GetChannelCommand
@@ -42,6 +45,9 @@ class ChannelControllerTest {
 
     @MockkBean
     private lateinit var getChannelUseCase: GetChannelUseCase
+
+    @MockkBean
+    private lateinit var getDirectChannelListUseCase: GetDirectChannelListUseCase
 
     @Test
     @WithTestUser(id = 1L)
@@ -77,6 +83,36 @@ class ChannelControllerTest {
         }
 
         then(exactly = 0) { openDirectChannelUseCase.execute(any()) }
+    }
+
+    @Test
+    @WithTestUser(id = 1L)
+    fun `내 DM 목록을 조회하면 200과 상대 정보가 담긴 목록을 반환한다`() {
+        // given
+        val listResult = DirectChannelListResult(
+            listOf(
+                DirectChannelResult(userId = 2L, channelId = 100L, name = "상대1", imageUrl = null),
+                DirectChannelResult(userId = 3L, channelId = 101L, name = "상대2", imageUrl = "https://example.com/3.png"),
+            )
+        )
+
+        given { getDirectChannelListUseCase.execute(1L) } returns listResult
+
+        // when
+        val result = mockMvc.get("/api/v1/dms")
+
+        // then
+        result.andExpect {
+            status { isOk() }
+            jsonPath("$.directChannels.length()") { value(2) }
+            jsonPath("$.directChannels[0].userId") { value("2") }
+            jsonPath("$.directChannels[0].channelId") { value("100") }
+            jsonPath("$.directChannels[0].name") { value("상대1") }
+            jsonPath("$.directChannels[0].imageUrl") { doesNotExist() }
+            jsonPath("$.directChannels[1].userId") { value("3") }
+            jsonPath("$.directChannels[1].channelId") { value("101") }
+            jsonPath("$.directChannels[1].imageUrl") { value("https://example.com/3.png") }
+        }
     }
 
     @Test

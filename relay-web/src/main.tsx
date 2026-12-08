@@ -9,6 +9,7 @@ import { RequireAuth } from './components/auth/RequireAuth.tsx';
 import { RequireGuest } from './components/auth/RequireGuest.tsx';
 import { SpacePage } from './pages/SpacePage.tsx';
 import { ChannelPage } from './pages/ChannelPage.tsx';
+import { DmPage } from './pages/DmPage.tsx';
 
 createRoot(document.getElementById('root')!).render(
     <StrictMode>
@@ -23,6 +24,12 @@ createRoot(document.getElementById('root')!).render(
                         <Route path="spaces/:spaceId" element={<SpacePage />}>
                             <Route
                                 path="channels/:channelId"
+                                element={<ChannelPage />}
+                            />
+                        </Route>
+                        <Route path="dms" element={<DmPage />}>
+                            <Route
+                                path=":channelId"
                                 element={<ChannelPage />}
                             />
                         </Route>
