@@ -41,12 +41,12 @@ class SpaceController(
         return ResponseEntity.ok(JoinedSpacesResponse.from(result))
     }
 
-    @GetMapping("/spaces/{id}")
+    @GetMapping("/spaces/{spaceId}")
     fun getSpace(
-        @PathVariable id: Long,
+        @PathVariable spaceId: Long,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<SpaceResponse> {
-        val result = getSpaceUseCase.execute(userId, id)
+        val result = getSpaceUseCase.execute(userId, spaceId)
 
         return ResponseEntity.ok(SpaceResponse.from(result))
     }
