@@ -6,7 +6,8 @@ import {
 } from '../api/space.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { SpaceChannelSidebar } from '../components/space/SpaceChannelSidebar.tsx';
-import { InviteSpaceMemberButton } from '../components/space/InviteSpaceMemberButton.tsx';
+import { SpaceMemberPanel } from '../components/space/SpaceMemberPanel.tsx';
+import { SpaceRightRail } from '../components/space/SpaceRightRail.tsx';
 import { useRequiredParam } from '../hooks/useRequiredParam.ts';
 import { useCurrentUser } from '../hooks/useCurrentUser.ts';
 import { useOutlet } from 'react-router';
@@ -16,6 +17,7 @@ export function SpacePage() {
     const [members, setMembers] = useState<SpaceMemberResponse[]>([]);
     const spaceId = useRequiredParam('spaceId');
     const currentUser = useCurrentUser();
+    const [isMemberPanelOpen, setIsMemberPanelOpen] = useState(true);
     const outlet = useOutlet();
 
     const loadSpace = useCallback(() => {
@@ -41,18 +43,13 @@ export function SpacePage() {
         (member) =>
             member.userId === currentUser.id && member.spaceRole === 'OWNER',
     );
+    const isShared = space.type === 'SHARED';
 
     return (
         <div className="flex min-w-0 flex-1">
             <aside className="flex w-60 shrink-0 flex-col border-r border-border bg-sidebar">
-                <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b border-border px-4">
+                <header className="flex h-14 shrink-0 items-center border-b border-border px-4">
                     <h2 className="truncate font-semibold">{space.name}</h2>
-                    {space.type === 'SHARED' && isOwner && (
-                        <InviteSpaceMemberButton
-                            spaceId={spaceId}
-                            onSuccess={loadMembers}
-                        />
-                    )}
                 </header>
                 <SpaceChannelSidebar
                     channels={space.channels}
@@ -68,6 +65,22 @@ export function SpacePage() {
                     </div>
                 )}
             </section>
+            {isShared && isMemberPanelOpen && (
+                <SpaceMemberPanel
+                    spaceId={spaceId}
+                    members={members}
+                    canInvite={isOwner}
+                    onInvite={loadMembers}
+                />
+            )}
+            {isShared && (
+                <SpaceRightRail
+                    isMemberPanelOpen={isMemberPanelOpen}
+                    onToggleMemberPanel={() =>
+                        setIsMemberPanelOpen((open) => !open)
+                    }
+                />
+            )}
         </div>
     );
 }
