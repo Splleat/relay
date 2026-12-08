@@ -11,6 +11,7 @@ import me.splleat.relay.app.rest.space.dto.InviteSpaceRequest
 import me.splleat.relay.core.application.space.CreateSpaceUseCase
 import me.splleat.relay.core.application.space.GetSpaceUseCase
 import me.splleat.relay.core.application.space.GetJoinedSpacesUseCase
+import me.splleat.relay.core.application.space.GetSpaceMembersUseCase
 import me.splleat.relay.core.application.space.InviteSpaceUseCase
 import me.splleat.relay.core.application.space.dto.CreateSpaceCommand
 import me.splleat.relay.core.application.space.dto.InviteSpaceCommand
@@ -48,6 +49,9 @@ class SpaceControllerTest {
 
     @MockkBean
     private lateinit var inviteSpaceUseCase: InviteSpaceUseCase
+
+    @MockkBean
+    private lateinit var getSpaceMembersUseCase: GetSpaceMembersUseCase
 
     @Test
     @WithTestUser(id = 1L)

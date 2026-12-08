@@ -35,6 +35,11 @@ class SpaceMemberService(
     }
 
     @Transactional(readOnly = true)
+    fun getAllMembers(spaceId: Long): List<SpaceMember> {
+        return repository.findAllBySpaceId(spaceId)
+    }
+
+    @Transactional(readOnly = true)
     fun validShareSpace(userId: Long, targetId: Long) {
         if (!repository.existsSharedSpace(userId, targetId)) {
             throw BusinessException(SpaceMemberErrorCode.NOT_FOUND)

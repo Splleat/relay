@@ -44,4 +44,6 @@ interface SpaceMemberRepository : JpaRepository<SpaceMember, Long> {
         userId: Long,
         spaceId: Long,
     ): Boolean
+
+    fun findAllBySpaceId(spaceId: Long): List<SpaceMember>
 }
