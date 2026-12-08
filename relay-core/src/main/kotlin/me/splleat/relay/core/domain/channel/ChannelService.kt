@@ -42,6 +42,11 @@ class ChannelService(
     }
 
     @Transactional(readOnly = true)
+    fun getDmChannels(userId: Long): List<DirectChannel> {
+        return directChannelRepository.findAllByUserHighIdOrUserLowId(userId, userId)
+    }
+
+    @Transactional(readOnly = true)
     fun getSpaceChannels(spaceId: Long): List<Channel> {
         return channelRepository.findAllBySpaceIdOrderByIdAsc(spaceId)
     }

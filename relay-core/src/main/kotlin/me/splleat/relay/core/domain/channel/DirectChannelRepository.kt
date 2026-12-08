@@ -7,4 +7,9 @@ interface DirectChannelRepository : JpaRepository<DirectChannel, Long> {
         userLowId: Long,
         userHighId: Long,
     ): DirectChannel?
+
+    fun findAllByUserHighIdOrUserLowId(
+        userHighId: Long,
+        userLowId: Long,
+    ): List<DirectChannel>
 }

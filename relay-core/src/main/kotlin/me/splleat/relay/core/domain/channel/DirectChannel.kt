@@ -31,4 +31,7 @@ open class DirectChannel private constructor(
             return if (userId < targetId) userId to targetId else targetId to userId
         }
     }
+
+    fun otherUserId(myId: Long) =
+        if (userLowId == myId) userHighId else userLowId
 }
