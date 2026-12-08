@@ -1,26 +1,31 @@
 import { useEffect, useState } from 'react';
-import { getMe } from '../api/user.ts';
+import { getMe, type UserResponse } from '../api/user.ts';
 import { ApiError } from '../api/errors.ts';
 
 export type AuthStatus =
-    'loading' | 'authenticated' | 'unauthenticated' | 'error';
+    | { status: 'loading' }
+    | { status: 'authenticated'; me: UserResponse }
+    | { status: 'unauthenticated' }
+    | { status: 'error' };
 
 export function useAuthStatus(): AuthStatus {
-    const [status, setStatus] = useState<AuthStatus>('loading');
+    const [authStatus, setAuthStatus] = useState<AuthStatus>({
+        status: 'loading',
+    });
 
     useEffect(() => {
         const fetchProfile = async () => {
             try {
-                await getMe();
+                const me = await getMe();
 
-                setStatus('authenticated');
+                setAuthStatus({ status: 'authenticated', me });
             } catch (error) {
                 if (error instanceof ApiError && error.status === 401) {
-                    setStatus('unauthenticated');
+                    setAuthStatus({ status: 'unauthenticated' });
                 } else {
                     console.error(error);
 
-                    setStatus('error');
+                    setAuthStatus({ status: 'error' });
                 }
             }
         };
@@ -28,5 +33,5 @@ export function useAuthStatus(): AuthStatus {
         void fetchProfile();
     }, []);
 
-    return status;
+    return authStatus;
 }

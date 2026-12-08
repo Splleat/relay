@@ -14,6 +14,6 @@ class GetMyProfileUseCase(
     fun execute(userId: Long): UserResult {
         val user = userService.getUser(userId)
 
-        return UserResult(user.name, user.email, user.imageUrl, user.statusMessage)
+        return UserResult(user.requireId(), user.name, user.email, user.imageUrl, user.statusMessage)
     }
 }
