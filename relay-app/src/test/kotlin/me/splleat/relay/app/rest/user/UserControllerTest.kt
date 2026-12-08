@@ -106,7 +106,7 @@ class UserControllerTest {
     @WithTestUser
     fun `내 정보를 조회하면 200을 반환한다`() {
         // given
-        val userResult = UserResult("테스트", "test@test.com", "이미지", "상태 메시지")
+        val userResult = UserResult(1L, "테스트", "test@test.com", "이미지", "상태 메시지")
 
         given { getMyProfileUseCase.execute(any()) } returns userResult
 
@@ -118,6 +118,7 @@ class UserControllerTest {
         // then
         result.andExpect {
             status { isOk() }
+            jsonPath("$.id") { value("1") }
             jsonPath("$.name") { value("테스트") }
             jsonPath("$.email") { value("test@test.com") }
         }

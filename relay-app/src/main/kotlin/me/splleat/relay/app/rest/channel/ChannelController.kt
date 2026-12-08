@@ -30,9 +30,9 @@ class ChannelController(
         return ResponseEntity.ok(channelId)
     }
 
-    @PostMapping("/spaces/{space-id}/channels")
+    @PostMapping("/spaces/{spaceId}/channels")
     fun createSpaceChannel(
-        @PathVariable("space-id") spaceId: Long,
+        @PathVariable spaceId: Long,
         @RequestBody @Valid request: CreateSpaceChannelRequest,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<Unit> {
@@ -42,9 +42,9 @@ class ChannelController(
         return ResponseEntity.created(location).build()
     }
 
-    @GetMapping("/channels/{channel-id}")
+    @GetMapping("/channels/{channelId}")
     fun getChannel(
-        @PathVariable("channel-id") channelId: Long,
+        @PathVariable channelId: Long,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<ChannelResponse> {
         val result = getChannelUseCase.execute(GetChannelCommand(userId, channelId))

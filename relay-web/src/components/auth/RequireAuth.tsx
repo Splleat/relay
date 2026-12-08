@@ -2,11 +2,12 @@ import { Navigate, Outlet } from 'react-router';
 import { useAuthStatus } from '../../hooks/useAuthStatus.ts';
 import { StatusScreen } from '../../ui/StatusScreen.tsx';
 import { SocketProvider } from '../stomp/SocketProvider.tsx';
+import { CurrentUserContext } from './CurrentUserContext.ts';
 
 export function RequireAuth() {
-    const status = useAuthStatus();
+    const authStatus = useAuthStatus();
 
-    switch (status) {
+    switch (authStatus.status) {
         case 'loading':
             return <StatusScreen>확인 중...</StatusScreen>;
         case 'unauthenticated':
@@ -15,9 +16,11 @@ export function RequireAuth() {
             return <StatusScreen>서버에 연결할 수 없습니다.</StatusScreen>;
         case 'authenticated':
             return (
-                <SocketProvider>
-                    <Outlet />
-                </SocketProvider>
+                <CurrentUserContext value={authStatus.me}>
+                    <SocketProvider>
+                        <Outlet />
+                    </SocketProvider>
+                </CurrentUserContext>
             );
     }
 }

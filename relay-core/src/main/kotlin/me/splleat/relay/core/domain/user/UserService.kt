@@ -34,4 +34,10 @@ class UserService(
     fun getUsers(userIds: List<Long>): List<User> {
         return userRepository.findAllById(userIds)
     }
+
+    @Transactional(readOnly = true)
+    fun getUserByEmail(email: String): User {
+        return userRepository.findByEmail(email)
+            ?: throw BusinessException(UserErrorCode.NOT_FOUND)
+    }
 }

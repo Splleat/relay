@@ -3,6 +3,7 @@ package me.splleat.relay.core.application.user
 import me.splleat.relay.core.application.UseCase
 import me.splleat.relay.core.application.user.dto.SignUpCommand
 import me.splleat.relay.core.common.hash
+import me.splleat.relay.core.domain.space.SpaceMember
 import me.splleat.relay.core.domain.space.SpaceMemberService
 import me.splleat.relay.core.domain.space.SpaceService
 import me.splleat.relay.core.domain.user.User
@@ -23,7 +24,7 @@ class SignUpUseCase(
         val userId = userService.register(user).requireId()
 
         val userSpace = spaceService.registerPersonal()
-        spaceMemberService.registerOwner(userId, userSpace.requireId())
+        spaceMemberService.register(SpaceMember.createOwner(userId, userSpace.requireId()))
 
         return userId
     }

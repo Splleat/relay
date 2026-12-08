@@ -1,6 +1,7 @@
 import { fetchApi } from './client.ts';
 
 export interface UserResponse {
+    id: string;
     name: string;
     email: string;
     imageUrl: string | null;

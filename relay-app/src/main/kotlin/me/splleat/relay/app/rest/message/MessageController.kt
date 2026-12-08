@@ -24,9 +24,9 @@ class MessageController(
     private val getChannelMessagesUseCase: GetChannelMessagesUseCase
 ) {
 
-    @PostMapping("/channels/{channel-id}/messages")
+    @PostMapping("/channels/{channelId}/messages")
     fun sendMessage(
-        @PathVariable("channel-id") channelId: Long,
+        @PathVariable channelId: Long,
         @RequestBody @Valid request: SendMessageRequest,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<SendMessageResponse> {
@@ -38,9 +38,9 @@ class MessageController(
         return ResponseEntity.ok(SendMessageResponse.from(result))
     }
 
-    @GetMapping("/channels/{channel-id}/messages")
+    @GetMapping("/channels/{channelId}/messages")
     fun getChannelMessages(
-        @PathVariable("channel-id") channelId: Long,
+        @PathVariable channelId: Long,
         @ModelAttribute @Valid condition: MessageCursorCondition,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<ChannelMessagesResponse> {
