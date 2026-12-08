@@ -2,6 +2,7 @@ package me.splleat.relay.core.application.channel
 
 import me.splleat.relay.core.application.UseCase
 import me.splleat.relay.core.application.channel.dto.OpenDirectChannelCommand
+import me.splleat.relay.core.domain.channel.ChannelMember
 import me.splleat.relay.core.domain.channel.ChannelMemberService
 import me.splleat.relay.core.domain.channel.ChannelService
 import me.splleat.relay.core.domain.space.SpaceMemberService
@@ -26,10 +27,10 @@ class OpenDirectChannelUseCase(
 
                 val directChannel = channelService.registerDirect(userId, targetId)
 
-                channelMemberService.register(userId, directChannel.channelId)
+                channelMemberService.register(ChannelMember.create(userId, directChannel.channelId))
 
                 if (userId != targetId) {
-                    channelMemberService.register(targetId, directChannel.channelId)
+                    channelMemberService.register(ChannelMember.create(targetId, directChannel.channelId))
                 }
 
                 directChannel

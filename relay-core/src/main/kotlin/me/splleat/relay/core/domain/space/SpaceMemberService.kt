@@ -10,10 +10,12 @@ class SpaceMemberService(
 ) {
 
     @Transactional
-    fun registerOwner(userId: Long, spaceId: Long): SpaceMember {
-        val owner = SpaceMember.createOwner(userId, spaceId)
+    fun register(spaceMember: SpaceMember): SpaceMember {
+        if (repository.existsByUserIdAndSpaceId(spaceMember.userId, spaceMember.spaceId)) {
+            throw BusinessException(SpaceMemberErrorCode.ALREADY_JOINED)
+        }
 
-        return repository.save(owner)
+        return repository.save(spaceMember)
     }
 
     @Transactional(readOnly = true)

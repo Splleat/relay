@@ -39,4 +39,9 @@ interface SpaceMemberRepository : JpaRepository<SpaceMember, Long> {
         userId: Long,
         spaceId: Long,
     ): SpaceMember?
+
+    fun existsByUserIdAndSpaceId(
+        userId: Long,
+        spaceId: Long,
+    ): Boolean
 }

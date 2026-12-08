@@ -3,11 +3,14 @@ package me.splleat.relay.app.rest.space
 import jakarta.validation.Valid
 import me.splleat.relay.app.rest.createLocation
 import me.splleat.relay.app.rest.space.dto.CreateSpaceRequest
+import me.splleat.relay.app.rest.space.dto.InviteSpaceRequest
 import me.splleat.relay.app.rest.space.dto.JoinedSpacesResponse
 import me.splleat.relay.app.rest.space.dto.SpaceResponse
 import me.splleat.relay.core.application.space.CreateSpaceUseCase
-import me.splleat.relay.core.application.space.GetSpaceUseCase
 import me.splleat.relay.core.application.space.GetJoinedSpacesUseCase
+import me.splleat.relay.core.application.space.GetSpaceUseCase
+import me.splleat.relay.core.application.space.InviteSpaceUseCase
+import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.*
@@ -17,6 +20,7 @@ class SpaceController(
     private val createSpaceUseCase: CreateSpaceUseCase,
     private val getJoinedSpacesUseCase: GetJoinedSpacesUseCase,
     private val getSpaceUseCase: GetSpaceUseCase,
+    private val inviteSpaceUseCase: InviteSpaceUseCase,
 ) {
 
     @PostMapping("/spaces")
@@ -45,5 +49,16 @@ class SpaceController(
         val result = getSpaceUseCase.execute(userId, id)
 
         return ResponseEntity.ok(SpaceResponse.from(result))
+    }
+
+    @PostMapping("/spaces/{spaceId}/members")
+    fun inviteUser(
+        @PathVariable spaceId: Long,
+        @AuthenticationPrincipal userId: Long,
+        @Valid @RequestBody inviteSpaceRequest: InviteSpaceRequest,
+    ): ResponseEntity<Void> {
+        inviteSpaceUseCase.execute(inviteSpaceRequest.toCommand(userId, spaceId))
+
+        return ResponseEntity.status(HttpStatus.CREATED).build()
     }
 }

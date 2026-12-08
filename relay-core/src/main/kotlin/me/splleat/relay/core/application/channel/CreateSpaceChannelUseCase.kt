@@ -2,6 +2,7 @@ package me.splleat.relay.core.application.channel
 
 import me.splleat.relay.core.application.UseCase
 import me.splleat.relay.core.application.channel.dto.CreateSpaceChannelCommand
+import me.splleat.relay.core.domain.channel.ChannelMember
 import me.splleat.relay.core.domain.channel.ChannelMemberService
 import me.splleat.relay.core.domain.channel.ChannelService
 import me.splleat.relay.core.domain.space.SpaceMemberService
@@ -25,7 +26,9 @@ class CreateSpaceChannelUseCase(
         val channel = channelService.registerSpace(spaceId, command.name)
         val spaceUserIds = spaceMemberService.getAllUserIds(spaceId)
 
-        channelMemberService.registerAll(spaceUserIds, channel.requireId())
+        val newChannelMembers = spaceUserIds.map { userId -> ChannelMember.create(userId, channel.requireId()) }
+
+        channelMemberService.registerMembers(newChannelMembers);
 
         return channel.requireId()
     }

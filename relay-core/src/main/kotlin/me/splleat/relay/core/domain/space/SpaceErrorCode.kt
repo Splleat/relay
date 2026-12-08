@@ -8,6 +8,7 @@ enum class SpaceErrorCode(
     override val message: String,
 ) : ErrorCode {
 
+    NOT_SHARED(ErrorType.BAD_REQUEST, "공유 스페이스가 아닙니다"),
     NOT_FOUND(ErrorType.NOT_FOUND, "존재하지 않는 스페이스입니다.")
     ;
 

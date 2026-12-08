@@ -1,14 +1,19 @@
 package me.splleat.relay.app.rest.space
 
 import com.ninjasquad.springmockk.MockkBean
+import io.mockk.Runs
 import io.mockk.bdd.given
 import io.mockk.bdd.then
+import io.mockk.just
 import me.splleat.relay.app.common.SecurityConfig
 import me.splleat.relay.app.rest.space.dto.CreateSpaceRequest
+import me.splleat.relay.app.rest.space.dto.InviteSpaceRequest
 import me.splleat.relay.core.application.space.CreateSpaceUseCase
 import me.splleat.relay.core.application.space.GetSpaceUseCase
 import me.splleat.relay.core.application.space.GetJoinedSpacesUseCase
+import me.splleat.relay.core.application.space.InviteSpaceUseCase
 import me.splleat.relay.core.application.space.dto.CreateSpaceCommand
+import me.splleat.relay.core.application.space.dto.InviteSpaceCommand
 import me.splleat.relay.core.application.space.dto.JoinedSpacesResult
 import me.splleat.relay.core.application.space.dto.SpaceChannelSummaryResult
 import me.splleat.relay.core.application.space.dto.SpaceResult
@@ -40,6 +45,9 @@ class SpaceControllerTest {
 
     @MockkBean
     private lateinit var getSpaceUseCase: GetSpaceUseCase
+
+    @MockkBean
+    private lateinit var inviteSpaceUseCase: InviteSpaceUseCase
 
     @Test
     @WithTestUser(id = 1L)
@@ -199,5 +207,62 @@ class SpaceControllerTest {
             status { isNotFound() }
             jsonPath("$.code") { value("SPACE_NOT_FOUND") }
         }
+    }
+
+    @Test
+    @WithTestUser(id = 1L)
+    fun `스페이스에 사용자를 초대하면 201을 반환한다`() {
+        // given
+        val spaceId = 10L
+        val request = InviteSpaceRequest(inviteeEmail = "invitee@test.com")
+        val command = InviteSpaceCommand(inviterId = 1L, spaceId = spaceId, inviteeEmail = "invitee@test.com")
+
+        given { inviteSpaceUseCase.execute(command) } just Runs
+
+        // when
+        val result = mockMvc.postJson("/api/v1/spaces/$spaceId/members", request)
+
+        // then
+        result.andExpect {
+            status { isCreated() }
+        }
+
+        then(exactly = 1) { inviteSpaceUseCase.execute(command) }
+    }
+
+    @Test
+    @WithTestUser
+    fun `초대할 이메일이 공백이면 400을 반환한다`() {
+        // given
+        val request = InviteSpaceRequest(inviteeEmail = "")
+
+        // when
+        val result = mockMvc.postJson("/api/v1/spaces/10/members", request)
+
+        // then
+        result.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("INVALID_INPUT") }
+        }
+
+        then(exactly = 0) { inviteSpaceUseCase.execute(any()) }
+    }
+
+    @Test
+    @WithTestUser
+    fun `초대할 이메일 형식이 올바르지 않으면 400을 반환한다`() {
+        // given
+        val request = InviteSpaceRequest(inviteeEmail = "not-an-email")
+
+        // when
+        val result = mockMvc.postJson("/api/v1/spaces/10/members", request)
+
+        // then
+        result.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("INVALID_INPUT") }
+        }
+
+        then(exactly = 0) { inviteSpaceUseCase.execute(any()) }
     }
 }
