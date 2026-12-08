@@ -30,6 +30,10 @@ export interface CreateSpaceChannelRequest {
     name: string;
 }
 
+export interface InviteSpaceMemberRequest {
+    inviteeEmail: string;
+}
+
 export type SpaceType = 'PERSONAL' | 'SHARED';
 
 export async function getJoinedSpaces(): Promise<JoinedSpacesResponse> {
@@ -49,4 +53,11 @@ export async function createSpaceChannel(
     request: CreateSpaceChannelRequest,
 ) {
     await fetchApi<void>(`/spaces/${spaceId}/channels`, 'POST', request);
+}
+
+export async function inviteSpaceMember(
+    spaceId: string,
+    request: InviteSpaceMemberRequest,
+) {
+    await fetchApi<void>(`/spaces/${spaceId}/members`, 'POST', request);
 }
