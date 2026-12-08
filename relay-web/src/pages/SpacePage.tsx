@@ -57,6 +57,7 @@ export function SpacePage() {
                 <SpaceChannelSidebar
                     channels={space.channels}
                     spaceId={spaceId}
+                    canCreateChannel={isOwner}
                     onSuccess={loadSpace}
                 />
             </aside>

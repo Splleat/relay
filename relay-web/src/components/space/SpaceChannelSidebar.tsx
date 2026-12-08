@@ -5,20 +5,24 @@ import { CreateSpaceChannelButton } from './CreateSpaceChannelButton.tsx';
 export function SpaceChannelSidebar({
     spaceId,
     channels,
+    canCreateChannel,
     onSuccess,
 }: {
     spaceId: string;
     channels: SpaceChannelSummaryResponse[];
+    canCreateChannel: boolean;
     onSuccess: () => void;
 }) {
     return (
         <div className="flex min-h-0 flex-1 flex-col px-2 py-3">
-            <div className="mb-1 flex items-center justify-between px-2">
+            <div className="mb-1 flex h-6 items-center justify-between px-2">
                 <span className="text-xs font-semibold text-muted">채널</span>
-                <CreateSpaceChannelButton
-                    onSuccess={onSuccess}
-                    spaceId={spaceId}
-                />
+                {canCreateChannel && (
+                    <CreateSpaceChannelButton
+                        onSuccess={onSuccess}
+                        spaceId={spaceId}
+                    />
+                )}
             </div>
             <nav className="flex flex-col gap-0.5 overflow-y-auto">
                 {channels &&
