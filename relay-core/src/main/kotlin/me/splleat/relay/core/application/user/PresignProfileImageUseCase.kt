@@ -1,8 +1,8 @@
 package me.splleat.relay.core.application.user
 
 import me.splleat.relay.core.application.UseCase
+import me.splleat.relay.core.application.support.PresignResult
 import me.splleat.relay.core.application.user.dto.PresignProfileImageCommand
-import me.splleat.relay.core.application.user.dto.PresignProfileImageResult
 import me.splleat.relay.core.common.BusinessException
 import me.splleat.relay.core.common.file.FileErrorCode
 import me.splleat.relay.core.infrastructure.storage.S3StorageService
@@ -12,7 +12,7 @@ class PresignProfileImageUseCase(
     private val storageService: S3StorageService
 ) {
 
-    fun execute(command: PresignProfileImageCommand): PresignProfileImageResult {
+    fun execute(command: PresignProfileImageCommand): PresignResult {
 
         if (!command.contentType.startsWith("image/")) {
             throw BusinessException(FileErrorCode.UNSUPPORTED_TYPE)
@@ -24,6 +24,6 @@ class PresignProfileImageUseCase(
 
         val presign = storageService.presign("profiles/${command.userId}", command.name, command.contentType, command.size)
 
-        return PresignProfileImageResult.from(presign)
+        return PresignResult.from(presign)
     }
 }

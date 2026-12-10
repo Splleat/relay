@@ -1,13 +1,13 @@
-package me.splleat.relay.core.application.user.dto
+package me.splleat.relay.core.application.support
 
 import me.splleat.relay.core.infrastructure.storage.Presign
 
-data class PresignProfileImageResult(
+data class PresignResult(
     val key: String,
     val url: String,
 ) {
     companion object {
         fun from(presign: Presign) =
-            PresignProfileImageResult(presign.key, presign.url)
+            PresignResult(presign.key, presign.url)
     }
 }
