@@ -3,7 +3,9 @@ import { Navigate, Outlet } from 'react-router';
 import { StatusScreen } from '../../ui/StatusScreen.tsx';
 
 export function RequireGuest() {
-    const { status } = useAuthStatus();
+    const {
+        authStatus: { status },
+    } = useAuthStatus();
 
     switch (status) {
         case 'loading':

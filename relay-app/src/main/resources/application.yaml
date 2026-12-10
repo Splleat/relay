@@ -41,3 +41,10 @@ server:
         http-only: true
         secure: false # prod에서 활성화
         same-site: lax
+
+storage:
+  bucket: ${STORAGE_BUCKET}
+  endpoint: ${STORAGE_ENDPOINT}
+  public-url: ${STORAGE_PUBLIC_URL}
+  access-key: ${STORAGE_ACCESS_KEY}
+  secret-key: ${STORAGE_SECRET_KEY}
