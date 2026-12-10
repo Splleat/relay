@@ -1,4 +1,5 @@
 import { fetchApi } from './client.ts';
+import type { PresignResponse } from './storage.ts';
 
 export interface UserResponse {
     id: string;
@@ -14,11 +15,6 @@ export interface PresignProfileImageRequest {
     size: number;
 }
 
-export interface PresignProfileImageResponse {
-    key: string;
-    url: string;
-}
-
 export interface UpdateProfileImageRequest {
     key: string;
 }
@@ -29,8 +25,8 @@ export async function getMe(): Promise<UserResponse> {
 
 export async function presignProfileImage(
     request: PresignProfileImageRequest,
-): Promise<PresignProfileImageResponse> {
-    return await fetchApi<PresignProfileImageResponse>(
+): Promise<PresignResponse> {
+    return await fetchApi<PresignResponse>(
         '/users/me/profile-image/upload-url',
         'POST',
         request,

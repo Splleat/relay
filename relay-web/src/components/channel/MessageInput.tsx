@@ -1,7 +1,34 @@
-import { useActionState } from 'react';
+import { type ChangeEvent, useActionState, useId, useState } from 'react';
 import type { FormState } from '../../types/common.ts';
-import { type MessageResponse, sendMessage } from '../../api/message.ts';
-import { getErrorMessage } from '../../api/errors.ts';
+import {
+    type MessageResponse,
+    presignAttachment,
+    type SendAttachmentRequest,
+    sendMessage,
+} from '../../api/message.ts';
+import { uploadToStorage } from '../../api/storage.ts';
+import { ApiError, getErrorMessage } from '../../api/errors.ts';
+import { formatFileSize } from '../../utils/file.ts';
+
+const MAX_ATTACHMENT_SIZE = 10_000_000;
+const MAX_ATTACHMENT_COUNT = 10;
+
+async function uploadAttachment(
+    channelId: string,
+    file: File,
+): Promise<SendAttachmentRequest> {
+    const contentType = file.type || 'application/octet-stream';
+
+    const { key, url } = await presignAttachment(channelId, {
+        name: file.name,
+        contentType,
+        size: file.size,
+    });
+
+    await uploadToStorage(url, file, contentType);
+
+    return { name: file.name, fileKey: key, contentType, size: file.size };
+}
 
 export function MessageInput({
     channelId,
@@ -10,6 +37,39 @@ export function MessageInput({
     channelId: string;
     onSent: (message: MessageResponse) => void;
 }) {
+    const [files, setFiles] = useState<File[]>([]);
+    const [fileError, setFileError] = useState<string | null>(null);
+
+    const handleFileChange = (e: ChangeEvent<HTMLInputElement>) => {
+        const selected = Array.from(e.target.files ?? []);
+
+        e.target.value = '';
+
+        setFileError(null);
+
+        const tooLarge = selected.find((f) => f.size > MAX_ATTACHMENT_SIZE);
+
+        if (tooLarge) {
+            setFileError(
+                `${tooLarge.name}: 10MB 이하의 파일만 올릴 수 있습니다.`,
+            );
+            return;
+        }
+
+        if (files.length + selected.length > MAX_ATTACHMENT_COUNT) {
+            setFileError(
+                `파일은 최대 ${MAX_ATTACHMENT_COUNT}개까지 첨부할 수 있습니다.`,
+            );
+            return;
+        }
+
+        setFiles((prev) => [...prev, ...selected]);
+    };
+
+    const removeFile = (index: number) => {
+        setFiles((prev) => prev.filter((_, i) => i !== index));
+    };
+
     const [state, action, isPending] = useActionState(
         async (
             _prevState: FormState,
@@ -17,48 +77,119 @@ export function MessageInput({
         ): Promise<FormState> => {
             const content = formData.get('content') as string;
 
-            if (!content.trim()) {
-                return { error: '메시지를 입력해주세요.' };
+            if (!content.trim() && files.length === 0) {
+                return { error: '메시지를 입력하거나 파일을 첨부해주세요.' };
             }
 
             const idempotencyKey = crypto.randomUUID();
 
             try {
+                const attachments = await Promise.all(
+                    files.map((file) => uploadAttachment(channelId, file)),
+                );
+
                 const response = await sendMessage(channelId, {
                     content,
                     idempotencyKey,
+                    attachments,
                 });
 
+                setFiles([]);
                 onSent(response.message);
 
                 return { error: null };
             } catch (error) {
-                return { error: getErrorMessage(error) };
+                if (error instanceof ApiError) {
+                    return { error: getErrorMessage(error) };
+                }
+
+                console.error(error);
+
+                return { error: '메시지 전송에 실패했습니다.' };
             }
         },
         { error: null },
     );
+
+    const fileInputId = useId();
+
     return (
         <div className="shrink-0 px-5 pb-5">
+            {fileError && <p className="form-error mb-2">{fileError}</p>}
             {state.error && <p className="form-error mb-2">{state.error}</p>}
             <form
                 action={action}
-                className="flex items-end gap-2 rounded-xl border border-border bg-surface p-2 transition-colors focus-within:border-accent"
+                className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-2 transition-colors focus-within:border-accent"
             >
-                <textarea
-                    id="content"
-                    name="content"
-                    placeholder="메시지 전송"
-                    rows={1}
-                    className="max-h-40 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none field-sizing-content placeholder:text-muted"
-                />
-                <button
-                    type="submit"
-                    disabled={isPending}
-                    className="btn-primary h-9 shrink-0 px-4"
-                >
-                    전송
-                </button>
+                {files.length > 0 && (
+                    <ul className="flex flex-wrap gap-2 px-1 pt-1">
+                        {files.map((file, index) => (
+                            <li
+                                key={`${file.name}-${file.lastModified}-${index}`}
+                                className="flex max-w-60 items-center gap-2 rounded-lg border border-border bg-hover/60 px-2 py-1 text-xs"
+                            >
+                                <span className="truncate" title={file.name}>
+                                    {file.name}
+                                </span>
+                                <span className="shrink-0 text-muted">
+                                    {formatFileSize(file.size)}
+                                </span>
+                                <button
+                                    type="button"
+                                    onClick={() => removeFile(index)}
+                                    disabled={isPending}
+                                    aria-label={`${file.name} 첨부 취소`}
+                                    className="shrink-0 cursor-pointer text-muted hover:text-fg"
+                                >
+                                    ✕
+                                </button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                <div className="flex items-end gap-2">
+                    <label
+                        htmlFor={fileInputId}
+                        title="파일 첨부"
+                        aria-label="파일 첨부"
+                        className="flex size-9 shrink-0 cursor-pointer items-center justify-center rounded-lg text-muted transition-colors hover:bg-hover hover:text-fg"
+                    >
+                        <svg
+                            viewBox="0 0 24 24"
+                            className="size-5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="2"
+                            strokeLinecap="round"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <path d="m21.44 11.05-9.19 9.19a6 6 0 0 1-8.49-8.49l8.57-8.57A4 4 0 1 1 18 8.84l-8.59 8.57a2 2 0 0 1-2.83-2.83l8.49-8.48" />
+                        </svg>
+                    </label>
+                    <input
+                        id={fileInputId}
+                        type="file"
+                        multiple
+                        onChange={handleFileChange}
+                        disabled={isPending}
+                        className="sr-only"
+                    />
+                    <textarea
+                        id="content"
+                        name="content"
+                        placeholder="메시지 전송"
+                        rows={1}
+                        className="max-h-40 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none field-sizing-content placeholder:text-muted"
+                    />
+                    <button
+                        type="submit"
+                        disabled={isPending}
+                        className="btn-primary h-9 shrink-0 px-4"
+                    >
+                        {isPending ? '전송 중...' : '전송'}
+                    </button>
+                </div>
             </form>
         </div>
     );
