@@ -55,6 +55,10 @@ open class User private constructor(
         lastLoginAt = at
     }
 
+    fun updateProfileImage(key: String) {
+        this.imageUrl = key
+    }
+
     fun withdraw() {
         markDeleted()
     }

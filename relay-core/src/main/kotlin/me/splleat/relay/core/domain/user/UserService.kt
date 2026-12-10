@@ -40,4 +40,12 @@ class UserService(
         return userRepository.findByEmail(email)
             ?: throw BusinessException(UserErrorCode.NOT_FOUND)
     }
+
+    @Transactional
+    fun updateProfileImage(userId: Long, key: String) {
+        val user = userRepository.findByIdOrNull(userId)
+            ?: throw BusinessException(UserErrorCode.NOT_FOUND)
+
+        user.updateProfileImage(key)
+    }
 }
