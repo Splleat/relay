@@ -4,6 +4,7 @@ import com.ninjasquad.springmockk.MockkBean
 import io.mockk.bdd.given
 import me.splleat.relay.app.rest.message.dto.SendMessageRequest
 import me.splleat.relay.core.application.message.GetChannelMessagesUseCase
+import me.splleat.relay.core.application.message.PresignAttachmentUseCase
 import me.splleat.relay.core.application.message.SendMessageUseCase
 import me.splleat.relay.core.application.message.dto.MessageResult
 import me.splleat.relay.core.application.message.dto.SendMessageResult
@@ -29,6 +30,9 @@ class MessageControllerTest {
     @MockkBean
     private lateinit var getChannelMessagesUseCase: GetChannelMessagesUseCase
 
+    @MockkBean
+    private lateinit var presignAttachmentUseCase: PresignAttachmentUseCase
+
     @Test
     @WithTestUser
     fun `idempotencyKey가 존재하지 않는 메시지를 전송하면 400을 반환한다`() {
@@ -50,7 +54,8 @@ class MessageControllerTest {
         // given
         val request = SendMessageRequest(
             "a".repeat(1001),
-            UUID.randomUUID()
+            UUID.randomUUID(),
+            emptyList()
         )
 
         // when
@@ -68,7 +73,8 @@ class MessageControllerTest {
         // given
         val request = SendMessageRequest(
             "a".repeat(1000),
-            UUID.randomUUID()
+            UUID.randomUUID(),
+            emptyList()
         )
 
         val expected = SendMessageResult(
@@ -78,6 +84,7 @@ class MessageControllerTest {
                 1L,
                 1L,
                 request.content,
+                emptyList(),
                 LocalDateTime.now()
             )
         )
@@ -102,7 +109,8 @@ class MessageControllerTest {
 
         val request = SendMessageRequest(
             "test",
-            UUID.randomUUID()
+            UUID.randomUUID(),
+            emptyList()
         )
 
         val expected1 = SendMessageResult(
@@ -112,6 +120,7 @@ class MessageControllerTest {
                 channelId,
                 userId,
                 request.content,
+                emptyList(),
                 LocalDateTime.now()
             )
         )

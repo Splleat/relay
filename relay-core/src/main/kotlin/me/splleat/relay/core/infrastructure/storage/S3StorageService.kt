@@ -4,12 +4,16 @@ import me.splleat.relay.core.common.BusinessException
 import me.splleat.relay.core.common.file.FileErrorCode
 import org.springframework.stereotype.Service
 import software.amazon.awssdk.services.s3.S3Client
+import software.amazon.awssdk.services.s3.model.GetObjectRequest
 import software.amazon.awssdk.services.s3.model.HeadObjectRequest
 import software.amazon.awssdk.services.s3.model.HeadObjectResponse
 import software.amazon.awssdk.services.s3.model.NoSuchKeyException
 import software.amazon.awssdk.services.s3.model.PutObjectRequest
 import software.amazon.awssdk.services.s3.presigner.S3Presigner
+import software.amazon.awssdk.services.s3.presigner.model.GetObjectPresignRequest
 import software.amazon.awssdk.services.s3.presigner.model.PutObjectPresignRequest
+import java.net.URLEncoder
+import java.nio.charset.StandardCharsets
 import java.time.Duration
 import java.util.UUID
 
@@ -40,6 +44,23 @@ class S3StorageService(
         return Presign(objectKey, presigned.url().toString())
     }
 
+    fun presignDownload(key: String, fileName: String): String {
+        val request = GetObjectRequest.builder()
+            .bucket(properties.bucket)
+            .key(key)
+            .responseContentDisposition(contentDisposition(fileName))
+            .build()
+
+        val presigned = s3Presigner.presignGetObject(
+            GetObjectPresignRequest.builder()
+                .signatureDuration(Duration.ofHours(24))
+                .getObjectRequest(request)
+                .build()
+        )
+
+        return presigned.url().toString()
+    }
+
     fun getMetadata(key: String): FileMetadata {
         try {
             val request = HeadObjectRequest.builder()
@@ -49,7 +70,7 @@ class S3StorageService(
 
             val file = s3Client.headObject(request)
 
-            return FileMetadata.from(file)
+            return FileMetadata.from(key, file)
         } catch (_: NoSuchKeyException) {
             throw BusinessException(FileErrorCode.NOT_FOUND)
         }
@@ -59,8 +80,14 @@ class S3StorageService(
         return "${properties.publicUrl.trimEnd('/')}/$key"
     }
 
-    fun extractExtension(name: String) =
+    private fun extractExtension(name: String) =
         if (name.contains(".")) name.substring(name.lastIndexOf(".")) else ""
+
+    private fun contentDisposition(fileName: String): String {
+        val encoded = URLEncoder.encode(fileName, StandardCharsets.UTF_8).replace("+", "%20")
+
+        return "inline; filename*=UTF-8''$encoded"
+    }
 }
 
 data class Presign(
@@ -69,12 +96,13 @@ data class Presign(
 )
 
 data class FileMetadata(
+    val key: String,
     val contentType: String,
     val size: Long,
 ) {
     companion object {
-        fun from(file: HeadObjectResponse) =
-            FileMetadata(file.contentType(), file.contentLength())
+        fun from(key: String, file: HeadObjectResponse) =
+            FileMetadata(key, file.contentType(), file.contentLength())
     }
 }
 

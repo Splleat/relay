@@ -11,7 +11,8 @@ import org.springframework.transaction.annotation.Transactional
 @UseCase
 class GetChannelMessagesUseCase(
     private val channelMemberService: ChannelMemberService,
-    private val messageService: MessageService
+    private val messageService: MessageService,
+    private val attachmentReader: AttachmentReader,
 ) {
 
     @Transactional(readOnly = true)
@@ -24,6 +25,8 @@ class GetChannelMessagesUseCase(
             is MessageCursor.After -> messageService.getMessagesAfterCursor(command.channelId, command.cursor.messageId, command.limit)
         }
 
-        return ChannelMessagesResult.of(messageSlice, command.cursor)
+        val attachments = attachmentReader.getAllAttachmentsByMessages(messageSlice.messages.map { it.requireId() })
+
+        return ChannelMessagesResult.of(messageSlice, command.cursor, attachments)
     }
 }
