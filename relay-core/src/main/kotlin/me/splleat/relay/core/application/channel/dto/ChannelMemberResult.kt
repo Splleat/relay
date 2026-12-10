@@ -1,6 +1,6 @@
 package me.splleat.relay.core.application.channel.dto
 
-import me.splleat.relay.core.domain.user.User
+import me.splleat.relay.core.application.support.UserProfile
 
 data class ChannelMemberResult(
     val userId: Long,
@@ -8,7 +8,7 @@ data class ChannelMemberResult(
     val imageUrl: String?,
 ) {
     companion object {
-        fun from(user: User) =
-            ChannelMemberResult(user.requireId(), user.name, user.imageUrl)
+        fun from(profile: UserProfile) =
+            ChannelMemberResult(profile.id, profile.name, profile.imageUrl)
     }
 }

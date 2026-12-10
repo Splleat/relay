@@ -1,8 +1,8 @@
 package me.splleat.relay.core.application.channel.dto
 
+import me.splleat.relay.core.application.support.UserProfile
 import me.splleat.relay.core.domain.channel.Channel
 import me.splleat.relay.core.domain.channel.ChannelType
-import me.splleat.relay.core.domain.user.User
 
 data class ChannelResult(
     val id: Long,
@@ -11,11 +11,11 @@ data class ChannelResult(
     val channelMemberList: List<ChannelMemberResult>,
 ) {
     companion object {
-        fun from(channel: Channel, channelMembers: List<User>) =
+        fun from(channel: Channel, memberProfiles: List<UserProfile>) =
             ChannelResult(
                 channel.requireId(),
                 channel.channelType,
                 channel.name,
-                channelMembers.map(ChannelMemberResult::from))
+                memberProfiles.map(ChannelMemberResult::from))
     }
 }
