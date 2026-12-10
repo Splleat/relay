@@ -2,10 +2,13 @@ import { Navigate, Outlet } from 'react-router';
 import { useAuthStatus } from '../../hooks/useAuthStatus.ts';
 import { StatusScreen } from '../../ui/StatusScreen.tsx';
 import { SocketProvider } from '../stomp/SocketProvider.tsx';
-import { CurrentUserContext } from './CurrentUserContext.ts';
+import {
+    CurrentUserContext,
+    ReloadCurrentUserContext,
+} from './CurrentUserContext.ts';
 
 export function RequireAuth() {
-    const authStatus = useAuthStatus();
+    const { authStatus, reload } = useAuthStatus();
 
     switch (authStatus.status) {
         case 'loading':
@@ -17,9 +20,11 @@ export function RequireAuth() {
         case 'authenticated':
             return (
                 <CurrentUserContext value={authStatus.me}>
-                    <SocketProvider>
-                        <Outlet />
-                    </SocketProvider>
+                    <ReloadCurrentUserContext value={reload}>
+                        <SocketProvider>
+                            <Outlet />
+                        </SocketProvider>
+                    </ReloadCurrentUserContext>
                 </CurrentUserContext>
             );
     }

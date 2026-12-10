@@ -1,5 +1,8 @@
 import { useContext } from 'react';
-import { CurrentUserContext } from '../components/auth/CurrentUserContext.ts';
+import {
+    CurrentUserContext,
+    ReloadCurrentUserContext,
+} from '../components/auth/CurrentUserContext.ts';
 
 export function useCurrentUser() {
     const currentUser = useContext(CurrentUserContext);
@@ -11,4 +14,16 @@ export function useCurrentUser() {
     }
 
     return currentUser;
+}
+
+export function useReloadCurrentUser() {
+    const reload = useContext(ReloadCurrentUserContext);
+
+    if (!reload) {
+        throw new Error(
+            'useReloadCurrentUser는 RequireAuth 내부에서 사용해야 합니다.',
+        );
+    }
+
+    return reload;
 }

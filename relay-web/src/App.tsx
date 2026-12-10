@@ -2,6 +2,7 @@ import { LogoutButton } from './components/auth/LogoutButton.tsx';
 import { SpaceSidebar } from './components/space/SpaceSidebar.tsx';
 import { useOutlet } from 'react-router';
 import { DmRailButton } from './components/dm/DmRailButton.tsx';
+import { ProfileButton } from './components/user/ProfileButton.tsx';
 
 function App() {
     const outlet = useOutlet();
@@ -12,6 +13,7 @@ function App() {
                 <DmRailButton />
                 <div className="h-0.5 w-8 shrink-0 rounded-full bg-rail-item" />
                 <SpaceSidebar />
+                <ProfileButton />
                 <LogoutButton />
             </aside>
             <main className="flex min-w-0 flex-1">
