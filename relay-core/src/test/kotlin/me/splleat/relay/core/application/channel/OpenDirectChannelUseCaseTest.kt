@@ -83,7 +83,7 @@ class OpenDirectChannelUseCaseTest {
 
         // then
         assertThat(exception.errorCode)
-            .isEqualTo(SpaceMemberErrorCode.NOT_FOUND)
+            .isEqualTo(SpaceMemberErrorCode.NOT_SHARED_MEMBER)
         assertThat(channelRepository.count())
             .isZero()
     }
