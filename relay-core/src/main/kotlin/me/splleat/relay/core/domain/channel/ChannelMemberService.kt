@@ -39,4 +39,10 @@ class ChannelMemberService(
     fun isChannelMember(userId: Long, channelId: Long): Boolean {
         return repository.existsByUserIdAndChannelId(userId, channelId)
     }
+
+    @Transactional(readOnly = true)
+    fun getChannelMember(userId: Long, channelId: Long): ChannelMember {
+        return repository.findByUserIdAndChannelId(userId, channelId)
+            ?: throw BusinessException(ChannelErrorCode.NOT_FOUND)
+    }
 }

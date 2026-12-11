@@ -26,4 +26,9 @@ interface MessageRepository : JpaRepository<Message, Long> {
         channelId: Long,
         limit: Limit
     ): List<Message>
+
+    fun existsByChannelIdAndId(
+        channelId: Long,
+        id: Long,
+    ): Boolean
 }

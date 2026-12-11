@@ -10,6 +10,7 @@ import me.splleat.relay.core.application.channel.GetChannelUseCase
 import me.splleat.relay.core.application.channel.OpenDirectChannelUseCase
 import me.splleat.relay.core.application.channel.CreateSpaceChannelUseCase
 import me.splleat.relay.core.application.channel.GetDirectChannelListUseCase
+import me.splleat.relay.core.application.channel.UpdateLastReadMessageUseCase
 import me.splleat.relay.core.application.channel.dto.ChannelMemberResult
 import me.splleat.relay.core.application.channel.dto.ChannelResult
 import me.splleat.relay.core.application.channel.dto.DirectChannelListResult
@@ -47,6 +48,9 @@ class ChannelControllerTest {
 
     @MockkBean
     private lateinit var getDirectChannelListUseCase: GetDirectChannelListUseCase
+
+    @MockkBean
+    private lateinit var updateLastReadMessageUseCase: UpdateLastReadMessageUseCase
 
     @Test
     @WithTestUser(id = 1L)

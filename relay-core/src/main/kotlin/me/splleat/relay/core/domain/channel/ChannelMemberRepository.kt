@@ -15,4 +15,9 @@ interface ChannelMemberRepository : JpaRepository<ChannelMember, Long> {
         WHERE cm.channelId = :channelId
     """)
     fun findUserIdsByChannelId(channelId: Long): List<Long>
+
+    fun findByUserIdAndChannelId(
+        userId: Long,
+        channelId: Long,
+    ): ChannelMember?
 }

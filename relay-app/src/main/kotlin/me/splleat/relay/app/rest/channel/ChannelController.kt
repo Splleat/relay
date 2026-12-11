@@ -5,11 +5,13 @@ import me.splleat.relay.app.rest.channel.dto.ChannelResponse
 import me.splleat.relay.app.rest.channel.dto.OpenDirectChannelRequest
 import me.splleat.relay.app.rest.channel.dto.CreateSpaceChannelRequest
 import me.splleat.relay.app.rest.channel.dto.DirectChannelListResponse
+import me.splleat.relay.app.rest.channel.dto.UpdateLastReadMessageRequest
 import me.splleat.relay.app.rest.createLocation
 import me.splleat.relay.core.application.channel.GetChannelUseCase
 import me.splleat.relay.core.application.channel.OpenDirectChannelUseCase
 import me.splleat.relay.core.application.channel.CreateSpaceChannelUseCase
 import me.splleat.relay.core.application.channel.GetDirectChannelListUseCase
+import me.splleat.relay.core.application.channel.UpdateLastReadMessageUseCase
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.*
@@ -20,6 +22,7 @@ class ChannelController(
     private val createSpaceChannelUseCase: CreateSpaceChannelUseCase,
     private val getChannelUseCase: GetChannelUseCase,
     private val getDirectChannelListUseCase: GetDirectChannelListUseCase,
+    private val updateLastReadMessageUseCase: UpdateLastReadMessageUseCase,
 ) : ChannelApi {
 
     @PostMapping("/dms")
@@ -61,5 +64,16 @@ class ChannelController(
         val result = getChannelUseCase.execute(userId, channelId)
 
         return ResponseEntity.ok(ChannelResponse.from(result))
+    }
+
+    @PatchMapping("/channels/{channelId}/read")
+    fun updateLastReadMessage(
+        @PathVariable channelId: Long,
+        @Valid @RequestBody request: UpdateLastReadMessageRequest,
+        @AuthenticationPrincipal userId: Long,
+    ): ResponseEntity<Unit> {
+        updateLastReadMessageUseCase.execute(request.toCommand(userId, channelId))
+
+        return ResponseEntity.noContent().build()
     }
 }
