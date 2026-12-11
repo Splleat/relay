@@ -5,7 +5,7 @@ import io.mockk.Runs
 import io.mockk.bdd.given
 import io.mockk.bdd.then
 import io.mockk.just
-import me.splleat.relay.app.common.SecurityConfig
+import me.splleat.relay.app.security.SecurityConfig
 import me.splleat.relay.app.rest.space.dto.CreateSpaceRequest
 import me.splleat.relay.app.rest.space.dto.InviteSpaceRequest
 import me.splleat.relay.core.application.space.CreateSpaceUseCase

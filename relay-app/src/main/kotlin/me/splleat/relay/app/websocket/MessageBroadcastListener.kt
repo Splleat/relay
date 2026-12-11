@@ -1,4 +1,4 @@
-package me.splleat.relay.app.rest.message
+package me.splleat.relay.app.websocket
 
 import me.splleat.relay.app.rest.message.dto.MessageResponse
 import me.splleat.relay.core.application.message.dto.MessageCreatedEvent

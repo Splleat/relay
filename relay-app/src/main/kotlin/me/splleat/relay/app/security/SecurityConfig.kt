@@ -1,12 +1,10 @@
-package me.splleat.relay.app.common
+package me.splleat.relay.app.security
 
-import me.splleat.relay.app.security.ApiAccessDeniedHandler
-import me.splleat.relay.app.security.ApiAuthenticationEntryPoint
 import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Configuration
 import org.springframework.http.HttpStatus
-import org.springframework.security.config.annotation.web.invoke
 import org.springframework.security.config.annotation.web.builders.HttpSecurity
+import org.springframework.security.config.annotation.web.invoke
 import org.springframework.security.web.SecurityFilterChain
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler
 import tools.jackson.databind.json.JsonMapper

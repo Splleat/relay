@@ -3,7 +3,7 @@ package me.splleat.relay.app.rest.channel
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.bdd.given
 import io.mockk.bdd.then
-import me.splleat.relay.app.common.SecurityConfig
+import me.splleat.relay.app.security.SecurityConfig
 import me.splleat.relay.app.rest.channel.dto.OpenDirectChannelRequest
 import me.splleat.relay.app.rest.channel.dto.CreateSpaceChannelRequest
 import me.splleat.relay.core.application.channel.GetChannelUseCase
