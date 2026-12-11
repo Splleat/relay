@@ -9,6 +9,7 @@ import me.splleat.relay.core.common.BusinessException
 import me.splleat.relay.core.common.file.FileErrorCode
 import me.splleat.relay.core.domain.channel.ChannelMemberService
 import me.splleat.relay.core.domain.message.Attachment
+import me.splleat.relay.core.domain.message.AttachmentPolicy
 import me.splleat.relay.core.domain.message.AttachmentService
 import me.splleat.relay.core.domain.message.MessageErrorCode
 import me.splleat.relay.core.domain.message.MessageService
@@ -43,12 +44,16 @@ class SendMessageUseCase(
             throw BusinessException(MessageErrorCode.EMPTY_MESSAGE)
         }
 
-        val expectedPrefix = "attachments/${command.channelId}/${command.userId}/"
+        if (command.attachments.size > AttachmentPolicy.MAX_COUNT) {
+            throw BusinessException(MessageErrorCode.TOO_MANY_ATTACHMENTS)
+        }
+
         val metadataCache = mutableMapOf<String, FileMetadata>()
+        val expectedPrefix = AttachmentPolicy.prefix(command.channelId, command.userId)
 
         command.attachments.forEach {
             if (!it.fileKey.startsWith(expectedPrefix)) {
-                throw BusinessException(FileErrorCode.INVALID_KEY)
+                throw BusinessException(FileErrorCode.MISMATCH_KEY)
             }
 
             val metadata = metadataCache.getOrPut(it.fileKey) {
@@ -56,7 +61,7 @@ class SendMessageUseCase(
             }
 
             if (metadata.size != it.size) {
-                throw BusinessException(FileErrorCode.INVALID_SIZE)
+                throw BusinessException(FileErrorCode.MISMATCH_SIZE)
             }
         }
 

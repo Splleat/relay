@@ -25,7 +25,7 @@ interface MessageApi {
     @ApiResponses(
         ApiResponse(responseCode = "201", description = "새 메시지 저장, 채널 구독자에게 전달"),
         ApiResponse(responseCode = "200", description = "이미 처리된 요청, 기존 메시지 반환"),
-        ApiResponse(responseCode = "400", description = "요청 형식이 올바르지 않음, 본문과 첨부파일이 모두 없음, 첨부파일 키나 크기가 일치하지 않음"),
+        ApiResponse(responseCode = "400", description = "요청 형식이 올바르지 않음, 본문과 첨부파일이 모두 없음, 첨부파일 10개 초과, 첨부파일 키나 크기가 일치하지 않음"),
         ApiResponse(responseCode = "404", description = "존재하지 않거나 멤버가 아닌 채널, 스토리지에 없는 첨부파일"),
     )
     fun sendMessage(

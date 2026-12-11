@@ -1,4 +1,4 @@
-package me.splleat.relay.app.common
+package me.splleat.relay.app.websocket
 
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.beans.factory.annotation.Qualifier

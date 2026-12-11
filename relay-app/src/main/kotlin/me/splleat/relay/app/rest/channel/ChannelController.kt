@@ -9,7 +9,6 @@ import me.splleat.relay.app.rest.createLocation
 import me.splleat.relay.core.application.channel.GetChannelUseCase
 import me.splleat.relay.core.application.channel.OpenDirectChannelUseCase
 import me.splleat.relay.core.application.channel.CreateSpaceChannelUseCase
-import me.splleat.relay.core.application.channel.dto.GetChannelCommand
 import me.splleat.relay.core.application.channel.GetDirectChannelListUseCase
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
@@ -59,7 +58,7 @@ class ChannelController(
         @PathVariable channelId: Long,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<ChannelResponse> {
-        val result = getChannelUseCase.execute(GetChannelCommand(userId, channelId))
+        val result = getChannelUseCase.execute(userId, channelId)
 
         return ResponseEntity.ok(ChannelResponse.from(result))
     }

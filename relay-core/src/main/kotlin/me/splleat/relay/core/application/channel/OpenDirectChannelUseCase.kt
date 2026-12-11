@@ -22,7 +22,7 @@ class OpenDirectChannelUseCase(
         val channel = channelService.findDirect(userId, targetId)
             ?: run {
                 if (userId != targetId) {
-                    spaceMemberService.validShareSpace(userId, targetId)
+                    spaceMemberService.validateSharedSpace(userId, targetId)
                 }
 
                 val directChannel = channelService.registerDirect(userId, targetId)

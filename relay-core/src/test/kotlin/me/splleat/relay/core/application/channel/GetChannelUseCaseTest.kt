@@ -1,6 +1,5 @@
 package me.splleat.relay.core.application.channel
 
-import me.splleat.relay.core.application.channel.dto.GetChannelCommand
 import me.splleat.relay.core.common.BusinessException
 import me.splleat.relay.core.domain.channel.*
 import me.splleat.relay.core.domain.space.Space
@@ -42,10 +41,8 @@ class GetChannelUseCaseTest {
         val channel = Channel.createSpaceChannel(space.requireId(), "스페이스 채널")
             .also(channelRepository::save)
 
-        val command = GetChannelCommand(user.requireId(), channel.requireId())
-
         // when
-        val exception = assertThrows<BusinessException> { useCase.execute(command) }
+        val exception = assertThrows<BusinessException> { useCase.execute(user.requireId(), channel.requireId()) }
 
         // then
         assertThat(exception.errorCode)
@@ -67,10 +64,8 @@ class GetChannelUseCaseTest {
         channelMemberRepository.save(ChannelMember.create(user1.requireId(), channel.requireId()))
         channelMemberRepository.save(ChannelMember.create(user2.requireId(), channel.requireId()))
 
-        val command = GetChannelCommand(user2.requireId(), channel.requireId())
-
         // when
-        val result = useCase.execute(command)
+        val result = useCase.execute(user2.requireId(), channel.requireId())
 
         // then
         assertThat(result.id)
