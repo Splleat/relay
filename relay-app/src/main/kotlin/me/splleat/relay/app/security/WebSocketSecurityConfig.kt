@@ -24,7 +24,7 @@ class WebSocketSecurityConfig(
                 SimpMessageType.HEARTBEAT
             ).permitAll()
             .simpTypeMatchers(SimpMessageType.MESSAGE).denyAll()
-            .simpSubscribeDestMatchers("/sub/channels/{channel-id}").access(channelMemberAuthorization)
+            .simpSubscribeDestMatchers("/sub/channels/{channelId}").access(channelMemberAuthorization)
             .anyMessage().denyAll()
 
         return messages.build()

@@ -8,7 +8,6 @@ enum class ChannelErrorCode(
     override val message: String,
 ) : ErrorCode {
     NOT_FOUND(ErrorType.NOT_FOUND, "존재하지 않는 채널입니다."),
-    CONFLICT(ErrorType.CONFLICT, "이미 채널에 소속되어 있습니다.")
     ;
 
     override val code: String

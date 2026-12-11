@@ -7,6 +7,8 @@ import me.splleat.relay.app.common.SecurityConfig
 import me.splleat.relay.app.rest.user.dto.SignUpRequest
 import me.splleat.relay.core.application.user.GetMyProfileUseCase
 import me.splleat.relay.core.application.user.SignUpUseCase
+import me.splleat.relay.core.application.user.PresignProfileImageUseCase
+import me.splleat.relay.core.application.user.UpdateProfileImageUseCase
 import me.splleat.relay.core.application.user.dto.UserResult
 import me.splleat.relay.core.common.BusinessException
 import me.splleat.relay.core.domain.user.UserErrorCode
@@ -32,6 +34,12 @@ class UserControllerTest {
 
     @MockkBean
     private lateinit var getMyProfileUseCase: GetMyProfileUseCase
+
+    @MockkBean
+    private lateinit var presignProfileImageUseCase: PresignProfileImageUseCase
+
+    @MockkBean
+    private lateinit var updateProfileImageUseCase: UpdateProfileImageUseCase
 
     @Test
     fun `사용자를 등록하면 201을 반환한다`() {
@@ -106,7 +114,7 @@ class UserControllerTest {
     @WithTestUser
     fun `내 정보를 조회하면 200을 반환한다`() {
         // given
-        val userResult = UserResult("테스트", "test@test.com", "이미지", "상태 메시지")
+        val userResult = UserResult(1L, "테스트", "test@test.com", "이미지", "상태 메시지")
 
         given { getMyProfileUseCase.execute(any()) } returns userResult
 
@@ -118,6 +126,7 @@ class UserControllerTest {
         // then
         result.andExpect {
             status { isOk() }
+            jsonPath("$.id") { value("1") }
             jsonPath("$.name") { value("테스트") }
             jsonPath("$.email") { value("test@test.com") }
         }

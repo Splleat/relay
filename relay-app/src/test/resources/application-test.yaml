@@ -2,3 +2,10 @@ spring:
   data:
     redis:
       port: 6379
+
+storage:
+  bucket: test-bucket
+  endpoint: http://localhost:9000
+  access-key: test-access-key
+  secret-key: test-secret-key
+  public-url: test-public-url

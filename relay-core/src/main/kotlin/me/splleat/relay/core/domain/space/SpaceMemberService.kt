@@ -10,10 +10,12 @@ class SpaceMemberService(
 ) {
 
     @Transactional
-    fun registerOwner(userId: Long, spaceId: Long): SpaceMember {
-        val owner = SpaceMember.createOwner(userId, spaceId)
+    fun register(spaceMember: SpaceMember): SpaceMember {
+        if (repository.existsByUserIdAndSpaceId(spaceMember.userId, spaceMember.spaceId)) {
+            throw BusinessException(SpaceMemberErrorCode.ALREADY_JOINED)
+        }
 
-        return repository.save(owner)
+        return repository.save(spaceMember)
     }
 
     @Transactional(readOnly = true)
@@ -33,8 +35,20 @@ class SpaceMemberService(
     }
 
     @Transactional(readOnly = true)
+    fun getAllMembers(spaceId: Long): List<SpaceMember> {
+        return repository.findAllBySpaceId(spaceId)
+    }
+
+    @Transactional(readOnly = true)
     fun validShareSpace(userId: Long, targetId: Long) {
         if (!repository.existsSharedSpace(userId, targetId)) {
+            throw BusinessException(SpaceMemberErrorCode.NOT_FOUND)
+        }
+    }
+
+    @Transactional(readOnly = true)
+    fun validateSpaceMember(userId: Long, spaceId: Long) {
+        if (!repository.existsByUserIdAndSpaceId(userId, spaceId)) {
             throw BusinessException(SpaceMemberErrorCode.NOT_FOUND)
         }
     }

@@ -20,11 +20,11 @@ class ChannelMemberServiceTest {
         given { repository.existsByUserIdAndChannelId(userId, channelId) } returns true
 
         // when
-        val exception = assertThrows<BusinessException> { service.register(userId, channelId) }
+        val exception = assertThrows<BusinessException> { service.register(ChannelMember.create(userId, channelId)) }
 
         // then
         assertThat(exception.errorCode)
-            .isEqualTo(ChannelErrorCode.CONFLICT)
+            .isEqualTo(ChannelMemberErrorCode.ALREADY_JOINED)
     }
 
 }

@@ -20,7 +20,7 @@ class ChannelMemberAuthorization(
     ): AuthorizationResult {
         val userId: Long = authentication.get()?.principal.toString().toLongOrNull()
             ?: return AuthorizationDecision(false)
-        val channelId: Long = context.variables["channel-id"]?.toLongOrNull()
+        val channelId: Long = context.variables["channelId"]?.toLongOrNull()
             ?: return AuthorizationDecision(false)
 
         val granted = channelMemberService.isChannelMember(userId, channelId)

@@ -1,25 +1,49 @@
-import { getSpace, type SpaceResponse } from '../api/space.ts';
+import {
+    getSpace,
+    getSpaceMembers,
+    type SpaceMemberResponse,
+    type SpaceResponse,
+} from '../api/space.ts';
 import { useCallback, useEffect, useState } from 'react';
 import { SpaceChannelSidebar } from '../components/space/SpaceChannelSidebar.tsx';
+import { SpaceMemberPanel } from '../components/space/SpaceMemberPanel.tsx';
+import { SpaceRightRail } from '../components/space/SpaceRightRail.tsx';
 import { useRequiredParam } from '../hooks/useRequiredParam.ts';
+import { useCurrentUser } from '../hooks/useCurrentUser.ts';
 import { useOutlet } from 'react-router';
 
 export function SpacePage() {
     const [space, setSpace] = useState<SpaceResponse | null>(null);
+    const [members, setMembers] = useState<SpaceMemberResponse[]>([]);
     const spaceId = useRequiredParam('spaceId');
+    const currentUser = useCurrentUser();
+    const [isMemberPanelOpen, setIsMemberPanelOpen] = useState(true);
     const outlet = useOutlet();
 
     const loadSpace = useCallback(() => {
         getSpace(spaceId).then(setSpace);
     }, [spaceId]);
 
+    const loadMembers = useCallback(() => {
+        getSpaceMembers(spaceId).then((response) =>
+            setMembers(response.members),
+        );
+    }, [spaceId]);
+
     useEffect(() => {
         loadSpace();
-    }, [loadSpace]);
+        loadMembers();
+    }, [loadSpace, loadMembers]);
 
     if (!space) {
         return null;
     }
+
+    const isOwner = members.some(
+        (member) =>
+            member.userId === currentUser.id && member.spaceRole === 'OWNER',
+    );
+    const isShared = space.type === 'SHARED';
 
     return (
         <div className="flex min-w-0 flex-1">
@@ -30,6 +54,7 @@ export function SpacePage() {
                 <SpaceChannelSidebar
                     channels={space.channels}
                     spaceId={spaceId}
+                    canCreateChannel={isOwner}
                     onSuccess={loadSpace}
                 />
             </aside>
@@ -40,6 +65,22 @@ export function SpacePage() {
                     </div>
                 )}
             </section>
+            {isShared && isMemberPanelOpen && (
+                <SpaceMemberPanel
+                    spaceId={spaceId}
+                    members={members}
+                    canInvite={isOwner}
+                    onInvite={loadMembers}
+                />
+            )}
+            {isShared && (
+                <SpaceRightRail
+                    isMemberPanelOpen={isMemberPanelOpen}
+                    onToggleMemberPanel={() =>
+                        setIsMemberPanelOpen((open) => !open)
+                    }
+                />
+            )}
         </div>
     );
 }

@@ -1,32 +1,44 @@
-import { useEffect, useState } from 'react';
-import { getMe } from '../api/user.ts';
+import { useCallback, useEffect, useState } from 'react';
+import { getMe, type UserResponse } from '../api/user.ts';
 import { ApiError } from '../api/errors.ts';
 
 export type AuthStatus =
-    'loading' | 'authenticated' | 'unauthenticated' | 'error';
+    | { status: 'loading' }
+    | { status: 'authenticated'; me: UserResponse }
+    | { status: 'unauthenticated' }
+    | { status: 'error' };
 
-export function useAuthStatus(): AuthStatus {
-    const [status, setStatus] = useState<AuthStatus>('loading');
+async function fetchAuthStatus(): Promise<AuthStatus> {
+    try {
+        const me = await getMe();
+
+        return { status: 'authenticated', me };
+    } catch (error) {
+        if (error instanceof ApiError && error.status === 401) {
+            return { status: 'unauthenticated' };
+        }
+
+        console.error(error);
+
+        return { status: 'error' };
+    }
+}
+
+export function useAuthStatus(): {
+    authStatus: AuthStatus;
+    reload: () => Promise<void>;
+} {
+    const [authStatus, setAuthStatus] = useState<AuthStatus>({
+        status: 'loading',
+    });
 
     useEffect(() => {
-        const fetchProfile = async () => {
-            try {
-                await getMe();
-
-                setStatus('authenticated');
-            } catch (error) {
-                if (error instanceof ApiError && error.status === 401) {
-                    setStatus('unauthenticated');
-                } else {
-                    console.error(error);
-
-                    setStatus('error');
-                }
-            }
-        };
-
-        void fetchProfile();
+        void fetchAuthStatus().then(setAuthStatus);
     }, []);
 
-    return status;
+    const reload = useCallback(async () => {
+        setAuthStatus(await fetchAuthStatus());
+    }, []);
+
+    return { authStatus, reload };
 }

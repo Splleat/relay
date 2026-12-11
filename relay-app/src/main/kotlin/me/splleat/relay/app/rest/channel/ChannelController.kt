@@ -4,11 +4,13 @@ import jakarta.validation.Valid
 import me.splleat.relay.app.rest.channel.dto.ChannelResponse
 import me.splleat.relay.app.rest.channel.dto.OpenDirectChannelRequest
 import me.splleat.relay.app.rest.channel.dto.CreateSpaceChannelRequest
+import me.splleat.relay.app.rest.channel.dto.DirectChannelListResponse
 import me.splleat.relay.app.rest.createLocation
 import me.splleat.relay.core.application.channel.GetChannelUseCase
 import me.splleat.relay.core.application.channel.OpenDirectChannelUseCase
 import me.splleat.relay.core.application.channel.CreateSpaceChannelUseCase
 import me.splleat.relay.core.application.channel.dto.GetChannelCommand
+import me.splleat.relay.core.application.channel.GetDirectChannelListUseCase
 import org.springframework.http.ResponseEntity
 import org.springframework.security.core.annotation.AuthenticationPrincipal
 import org.springframework.web.bind.annotation.*
@@ -18,6 +20,7 @@ class ChannelController(
     private val openDirectChannelUseCase: OpenDirectChannelUseCase,
     private val createSpaceChannelUseCase: CreateSpaceChannelUseCase,
     private val getChannelUseCase: GetChannelUseCase,
+    private val getDirectChannelListUseCase: GetDirectChannelListUseCase,
 ) {
 
     @PostMapping("/dms")
@@ -30,9 +33,18 @@ class ChannelController(
         return ResponseEntity.ok(channelId)
     }
 
-    @PostMapping("/spaces/{space-id}/channels")
+    @GetMapping("/dms")
+    fun getMyDirectChannels(
+        @AuthenticationPrincipal userId: Long
+    ): ResponseEntity<DirectChannelListResponse> {
+        val result = getDirectChannelListUseCase.execute(userId)
+
+        return ResponseEntity.ok(DirectChannelListResponse.from(result))
+    }
+
+    @PostMapping("/spaces/{spaceId}/channels")
     fun createSpaceChannel(
-        @PathVariable("space-id") spaceId: Long,
+        @PathVariable spaceId: Long,
         @RequestBody @Valid request: CreateSpaceChannelRequest,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<Unit> {
@@ -42,9 +54,9 @@ class ChannelController(
         return ResponseEntity.created(location).build()
     }
 
-    @GetMapping("/channels/{channel-id}")
+    @GetMapping("/channels/{channelId}")
     fun getChannel(
-        @PathVariable("channel-id") channelId: Long,
+        @PathVariable channelId: Long,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<ChannelResponse> {
         val result = getChannelUseCase.execute(GetChannelCommand(userId, channelId))

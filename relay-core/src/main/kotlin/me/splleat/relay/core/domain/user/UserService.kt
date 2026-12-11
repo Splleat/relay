@@ -34,4 +34,18 @@ class UserService(
     fun getUsers(userIds: List<Long>): List<User> {
         return userRepository.findAllById(userIds)
     }
+
+    @Transactional(readOnly = true)
+    fun getUserByEmail(email: String): User {
+        return userRepository.findByEmail(email)
+            ?: throw BusinessException(UserErrorCode.NOT_FOUND)
+    }
+
+    @Transactional
+    fun updateProfileImage(userId: Long, key: String) {
+        val user = userRepository.findByIdOrNull(userId)
+            ?: throw BusinessException(UserErrorCode.NOT_FOUND)
+
+        user.updateProfileImage(key)
+    }
 }

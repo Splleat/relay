@@ -10,20 +10,16 @@ class ChannelMemberService(
 ) {
 
     @Transactional
-    fun register(userId: Long, channelId: Long): ChannelMember {
-        if (repository.existsByUserIdAndChannelId(userId, channelId)) {
-            throw BusinessException(ChannelErrorCode.CONFLICT)
+    fun register(channelMember: ChannelMember): ChannelMember {
+        if (repository.existsByUserIdAndChannelId(channelMember.userId, channelMember.channelId)) {
+            throw BusinessException(ChannelMemberErrorCode.ALREADY_JOINED)
         }
-
-        val channelMember = ChannelMember.create(userId, channelId)
 
         return repository.save(channelMember)
     }
 
     @Transactional
-    fun registerAll(userIds: List<Long>, channelId: Long) {
-        val channelMembers = userIds.map { ChannelMember.create(it, channelId) }
-
+    fun registerMembers(channelMembers: List<ChannelMember>) {
         repository.saveAll(channelMembers)
     }
 

@@ -19,7 +19,7 @@ class ChannelMemberAuthorizationTest {
     fun `인증 정보가 없으면 false를 반환한다`() {
         // given
         val authorization = Supplier<Authentication?> { null }
-        val context = MessageAuthorizationContext(GenericMessage("test"), mapOf("channel-id" to "1"))
+        val context = MessageAuthorizationContext(GenericMessage("test"), mapOf("channelId" to "1"))
 
         // when
         val decision = channelMemberAuthorization.authorize(authorization, context)
@@ -47,7 +47,7 @@ class ChannelMemberAuthorizationTest {
         val userId = 1L
         val channelId = 1L
         val authorization = Supplier<Authentication?> { UsernamePasswordAuthenticationToken(userId, null) }
-        val context = MessageAuthorizationContext(GenericMessage("test"), mapOf("channel-id" to channelId.toString()))
+        val context = MessageAuthorizationContext(GenericMessage("test"), mapOf("channelId" to channelId.toString()))
 
         given { channelMemberService.isChannelMember(userId, channelId) } returns false
 
@@ -64,7 +64,7 @@ class ChannelMemberAuthorizationTest {
         val userId = 1L
         val channelId = 1L
         val authorization = Supplier<Authentication?> { UsernamePasswordAuthenticationToken(userId, null) }
-        val context = MessageAuthorizationContext(GenericMessage("test"), mapOf("channel-id" to channelId.toString()))
+        val context = MessageAuthorizationContext(GenericMessage("test"), mapOf("channelId" to channelId.toString()))
 
         given { channelMemberService.isChannelMember(userId, channelId) } returns true
 

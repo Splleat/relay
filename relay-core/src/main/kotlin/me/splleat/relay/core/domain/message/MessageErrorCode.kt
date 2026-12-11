@@ -1,0 +1,15 @@
+package me.splleat.relay.core.domain.message
+
+import me.splleat.relay.core.common.ErrorCode
+import me.splleat.relay.core.common.ErrorType
+
+enum class MessageErrorCode(
+    override val type: ErrorType,
+    override val message: String,
+) : ErrorCode {
+
+    EMPTY_MESSAGE(ErrorType.BAD_REQUEST, "본문과 첨부파일이 모두 존재하지 않습니다.");
+
+    override val code: String
+        get() = "MESSAGE_$name"
+}

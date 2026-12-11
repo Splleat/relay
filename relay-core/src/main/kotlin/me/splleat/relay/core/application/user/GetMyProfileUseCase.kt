@@ -1,19 +1,19 @@
 package me.splleat.relay.core.application.user
 
 import me.splleat.relay.core.application.UseCase
+import me.splleat.relay.core.application.support.UserProfileReader
 import me.splleat.relay.core.application.user.dto.UserResult
-import me.splleat.relay.core.domain.user.UserService
 import org.springframework.transaction.annotation.Transactional
 
 @UseCase
 class GetMyProfileUseCase(
-    private val userService: UserService
+    private val userProfileReader: UserProfileReader
 ) {
 
     @Transactional(readOnly = true)
     fun execute(userId: Long): UserResult {
-        val user = userService.getUser(userId)
+        val profile = userProfileReader.getProfile(userId)
 
-        return UserResult(user.name, user.email, user.imageUrl, user.statusMessage)
+        return UserResult.from(profile)
     }
 }

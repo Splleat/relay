@@ -2,6 +2,7 @@ package me.splleat.relay.core.application.space
 
 import me.splleat.relay.core.application.UseCase
 import me.splleat.relay.core.application.space.dto.CreateSpaceCommand
+import me.splleat.relay.core.domain.space.SpaceMember
 import me.splleat.relay.core.domain.space.SpaceMemberService
 import me.splleat.relay.core.domain.space.SpaceService
 import org.springframework.transaction.annotation.Transactional
@@ -17,7 +18,7 @@ class CreateSpaceUseCase(
         val space = spaceService.registerShared(command.name)
         val spaceId = space.requireId()
 
-        spaceMemberService.registerOwner(command.userId, spaceId)
+        spaceMemberService.register(SpaceMember.createOwner(command.userId, spaceId))
 
         return spaceId
     }
