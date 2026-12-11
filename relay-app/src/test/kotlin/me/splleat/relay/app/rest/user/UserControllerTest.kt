@@ -3,7 +3,7 @@ package me.splleat.relay.app.rest.user
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.bdd.given
 import io.mockk.bdd.then
-import me.splleat.relay.app.common.SecurityConfig
+import me.splleat.relay.app.security.SecurityConfig
 import me.splleat.relay.app.rest.user.dto.SignUpRequest
 import me.splleat.relay.core.application.user.GetMyProfileUseCase
 import me.splleat.relay.core.application.user.SignUpUseCase

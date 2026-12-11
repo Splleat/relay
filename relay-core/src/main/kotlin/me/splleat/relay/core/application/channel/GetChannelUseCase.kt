@@ -2,7 +2,6 @@ package me.splleat.relay.core.application.channel
 
 import me.splleat.relay.core.application.UseCase
 import me.splleat.relay.core.application.channel.dto.ChannelResult
-import me.splleat.relay.core.application.channel.dto.GetChannelCommand
 import me.splleat.relay.core.application.support.UserProfileReader
 import me.splleat.relay.core.domain.channel.ChannelMemberService
 import me.splleat.relay.core.domain.channel.ChannelService
@@ -16,10 +15,10 @@ class GetChannelUseCase(
 ) {
 
     @Transactional(readOnly = true)
-    fun execute(command: GetChannelCommand): ChannelResult {
-        channelMemberService.validateChannelMember(command.userId, command.channelId)
+    fun execute(userId: Long, channelId: Long): ChannelResult {
+        channelMemberService.validateChannelMember(userId, channelId)
 
-        val channel = channelService.getChannel(command.channelId)
+        val channel = channelService.getChannel(channelId)
         val joinedUserIds = channelMemberService.getChannelMemberUserIds(channel.requireId())
         val memberProfiles = userProfileReader.getProfiles(joinedUserIds)
 

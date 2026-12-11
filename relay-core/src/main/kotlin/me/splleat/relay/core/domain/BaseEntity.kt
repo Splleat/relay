@@ -7,7 +7,7 @@ import jakarta.persistence.MappedSuperclass
 import org.springframework.data.annotation.CreatedDate
 import org.springframework.data.annotation.LastModifiedDate
 import org.springframework.data.jpa.domain.support.AuditingEntityListener
-import java.time.LocalDateTime
+import java.time.Instant
 
 @MappedSuperclass
 @EntityListeners(AuditingEntityListener::class)
@@ -19,13 +19,13 @@ abstract class BaseEntity {
         protected set
 
     @CreatedDate
-    var createdAt: LocalDateTime? = null
+    var createdAt: Instant? = null
         protected set
 
     @LastModifiedDate
-    var updatedAt: LocalDateTime? = null
+    var updatedAt: Instant? = null
         protected set
 
     fun requireId(): Long = checkNotNull(id) { "저장되지 않은 엔티티: ${this::class.simpleName}" }
-    fun requireCreatedAt(): LocalDateTime = checkNotNull(createdAt) { "저장되지 않은 엔티티: ${this::class.simpleName}" }
+    fun requireCreatedAt(): Instant = checkNotNull(createdAt) { "저장되지 않은 엔티티: ${this::class.simpleName}" }
 }

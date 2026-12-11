@@ -1,7 +1,6 @@
 package me.splleat.relay.core.domain.space
 
 import io.mockk.bdd.given
-import io.mockk.bdd.then
 import io.mockk.mockk
 import me.splleat.relay.core.common.BusinessException
 import org.assertj.core.api.Assertions.assertThat
@@ -26,20 +25,5 @@ class SpaceServiceTest {
         // then
         assertThat(exception.errorCode)
             .isEqualTo(SpaceErrorCode.NOT_FOUND)
-    }
-
-    @Test
-    fun `빈 리스트로 스페이스 목록을 조회하면 DB 접근 없이 빈 리스트를 반환한다`() {
-        // given
-        val ids = emptyList<Long>()
-
-        // when
-        val result = service.getSpaces(ids)
-
-        // then
-        assertThat(result)
-            .isEmpty()
-
-        then(exactly = 0) { repository.findAllById(any()) }
     }
 }

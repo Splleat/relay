@@ -32,10 +32,6 @@ class SpaceService(
 
     @Transactional(readOnly = true)
     fun getSpaces(ids: List<Long>): List<Space> {
-        if (ids.isEmpty()) {
-            return emptyList()
-        }
-
         return repository.findAllById(ids)
     }
 }

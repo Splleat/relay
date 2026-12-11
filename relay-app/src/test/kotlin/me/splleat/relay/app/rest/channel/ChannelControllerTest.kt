@@ -3,7 +3,7 @@ package me.splleat.relay.app.rest.channel
 import com.ninjasquad.springmockk.MockkBean
 import io.mockk.bdd.given
 import io.mockk.bdd.then
-import me.splleat.relay.app.common.SecurityConfig
+import me.splleat.relay.app.security.SecurityConfig
 import me.splleat.relay.app.rest.channel.dto.OpenDirectChannelRequest
 import me.splleat.relay.app.rest.channel.dto.CreateSpaceChannelRequest
 import me.splleat.relay.core.application.channel.GetChannelUseCase
@@ -16,7 +16,6 @@ import me.splleat.relay.core.application.channel.dto.DirectChannelListResult
 import me.splleat.relay.core.application.channel.dto.DirectChannelResult
 import me.splleat.relay.core.application.channel.dto.OpenDirectChannelCommand
 import me.splleat.relay.core.application.channel.dto.CreateSpaceChannelCommand
-import me.splleat.relay.core.application.channel.dto.GetChannelCommand
 import me.splleat.relay.core.common.BusinessException
 import me.splleat.relay.core.domain.channel.ChannelErrorCode
 import me.splleat.relay.core.domain.channel.ChannelType
@@ -203,7 +202,7 @@ class ChannelControllerTest {
             )
         )
 
-        given { getChannelUseCase.execute(GetChannelCommand(userId = 1L, channelId = channelId)) } returns channelResult
+        given { getChannelUseCase.execute(1L, channelId) } returns channelResult
 
         // when
         val result = mockMvc.get("/api/v1/channels/$channelId")
@@ -230,7 +229,7 @@ class ChannelControllerTest {
             jsonPath("$.code") { value("AUTH_UNAUTHENTICATED") }
         }
 
-        then(exactly = 0) { getChannelUseCase.execute(any()) }
+        then(exactly = 0) { getChannelUseCase.execute(any(), any()) }
     }
 
     @Test
@@ -239,7 +238,7 @@ class ChannelControllerTest {
         // given
         val channelId = 999L
 
-        given { getChannelUseCase.execute(any()) } throws BusinessException(ChannelErrorCode.NOT_FOUND)
+        given { getChannelUseCase.execute(1L, channelId) } throws BusinessException(ChannelErrorCode.NOT_FOUND)
 
         // when
         val result = mockMvc.get("/api/v1/channels/$channelId")

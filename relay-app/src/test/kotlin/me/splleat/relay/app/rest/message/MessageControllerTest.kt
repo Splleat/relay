@@ -15,7 +15,8 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
-import java.time.LocalDateTime
+import java.time.Instant
+
 import java.util.UUID
 
 @WebMvcTest(MessageController::class)
@@ -85,7 +86,7 @@ class MessageControllerTest {
                 1L,
                 request.content,
                 emptyList(),
-                LocalDateTime.now()
+                Instant.now()
             )
         )
 
@@ -121,7 +122,7 @@ class MessageControllerTest {
                 userId,
                 request.content,
                 emptyList(),
-                LocalDateTime.now()
+                Instant.now()
             )
         )
 

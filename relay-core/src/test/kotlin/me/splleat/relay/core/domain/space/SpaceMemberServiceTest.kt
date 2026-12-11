@@ -36,7 +36,7 @@ class SpaceMemberServiceTest {
         given { repository.existsSharedSpace(userId, targetId) } returns false
 
         // when
-        val exception = assertThrows<BusinessException> { service.validShareSpace(userId, targetId) }
+        val exception = assertThrows<BusinessException> { service.validateSharedSpace(userId, targetId) }
 
         // then
         assertThat(exception.errorCode)
