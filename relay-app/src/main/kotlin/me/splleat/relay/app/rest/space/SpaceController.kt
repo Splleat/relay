@@ -24,10 +24,10 @@ class SpaceController(
     private val getSpaceUseCase: GetSpaceUseCase,
     private val inviteSpaceUseCase: InviteSpaceUseCase,
     private val getSpaceMembersUseCase: GetSpaceMembersUseCase,
-) {
+) : SpaceApi {
 
     @PostMapping("/spaces")
-    fun createSpace(
+    override fun createSpace(
         @RequestBody @Valid request: CreateSpaceRequest,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<Unit> {
@@ -38,14 +38,14 @@ class SpaceController(
     }
 
     @GetMapping("/spaces")
-    fun getJoinedSpaces(@AuthenticationPrincipal userId: Long): ResponseEntity<JoinedSpacesResponse> {
+    override fun getJoinedSpaces(@AuthenticationPrincipal userId: Long): ResponseEntity<JoinedSpacesResponse> {
         val result = getJoinedSpacesUseCase.execute(userId)
 
         return ResponseEntity.ok(JoinedSpacesResponse.from(result))
     }
 
     @GetMapping("/spaces/{spaceId}")
-    fun getSpace(
+    override fun getSpace(
         @PathVariable spaceId: Long,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<SpaceResponse> {
@@ -55,7 +55,7 @@ class SpaceController(
     }
 
     @GetMapping("/spaces/{spaceId}/members")
-    fun getSpaceMembers(
+    override fun getSpaceMembers(
         @PathVariable spaceId: Long,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<SpaceMemberListResponse> {
@@ -65,7 +65,7 @@ class SpaceController(
     }
 
     @PostMapping("/spaces/{spaceId}/members")
-    fun inviteUser(
+    override fun inviteUser(
         @PathVariable spaceId: Long,
         @AuthenticationPrincipal userId: Long,
         @Valid @RequestBody inviteSpaceRequest: InviteSpaceRequest,

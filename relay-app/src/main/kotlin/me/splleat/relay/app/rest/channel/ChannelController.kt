@@ -21,10 +21,10 @@ class ChannelController(
     private val createSpaceChannelUseCase: CreateSpaceChannelUseCase,
     private val getChannelUseCase: GetChannelUseCase,
     private val getDirectChannelListUseCase: GetDirectChannelListUseCase,
-) {
+) : ChannelApi {
 
     @PostMapping("/dms")
-    fun openDirectChannel(
+    override fun openDirectChannel(
         @RequestBody @Valid request: OpenDirectChannelRequest,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<Long> {
@@ -34,7 +34,7 @@ class ChannelController(
     }
 
     @GetMapping("/dms")
-    fun getMyDirectChannels(
+    override fun getMyDirectChannels(
         @AuthenticationPrincipal userId: Long
     ): ResponseEntity<DirectChannelListResponse> {
         val result = getDirectChannelListUseCase.execute(userId)
@@ -43,7 +43,7 @@ class ChannelController(
     }
 
     @PostMapping("/spaces/{spaceId}/channels")
-    fun createSpaceChannel(
+    override fun createSpaceChannel(
         @PathVariable spaceId: Long,
         @RequestBody @Valid request: CreateSpaceChannelRequest,
         @AuthenticationPrincipal userId: Long,
@@ -55,7 +55,7 @@ class ChannelController(
     }
 
     @GetMapping("/channels/{channelId}")
-    fun getChannel(
+    override fun getChannel(
         @PathVariable channelId: Long,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<ChannelResponse> {
