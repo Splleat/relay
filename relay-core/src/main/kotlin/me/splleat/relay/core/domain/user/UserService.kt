@@ -43,9 +43,6 @@ class UserService(
 
     @Transactional
     fun updateProfileImage(userId: Long, key: String) {
-        val user = userRepository.findByIdOrNull(userId)
-            ?: throw BusinessException(UserErrorCode.NOT_FOUND)
-
-        user.updateProfileImage(key)
+        getUser(userId).updateProfileImage(key)
     }
 }
