@@ -17,8 +17,7 @@ interface ChannelApi {
     @Operation(summary = "DM 열기", description = "상대와의 DM 채널이 있으면 그 채널을, 없으면 새로 만들어 반환")
     @ApiResponses(
         ApiResponse(responseCode = "200", description = "DM 채널 ID"),
-        ApiResponse(responseCode = "400", description = "요청 형식이 올바르지 않음"),
-        ApiResponse(responseCode = "404", description = "상대와 함께 속한 공유 스페이스가 없음"),
+        ApiResponse(responseCode = "400", description = "요청 형식이 올바르지 않음, 상대와 함께 속한 공유 스페이스가 없음"),
     )
     fun openDirectChannel(
         request: OpenDirectChannelRequest,
