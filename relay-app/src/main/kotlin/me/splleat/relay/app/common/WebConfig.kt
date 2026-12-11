@@ -10,6 +10,6 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer
 class WebConfig : WebMvcConfigurer {
     override fun configurePathMatch(configurer: PathMatchConfigurer) {
         configurer.addPathPrefix("/api/v1",
-            HandlerTypePredicate.forAnnotation(RestController::class.java))
+            HandlerTypePredicate.forBasePackage("me.splleat.relay.app.rest"))
     }
 }

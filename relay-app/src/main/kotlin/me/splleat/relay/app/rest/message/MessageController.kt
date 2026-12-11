@@ -16,10 +16,10 @@ class MessageController(
     private val sendMessageUseCase: SendMessageUseCase,
     private val getChannelMessagesUseCase: GetChannelMessagesUseCase,
     private val presignAttachmentUseCase: PresignAttachmentUseCase
-) {
+) : MessageApi {
 
     @PostMapping("/channels/{channelId}/messages")
-    fun sendMessage(
+    override fun sendMessage(
         @PathVariable channelId: Long,
         @RequestBody @Valid request: SendMessageRequest,
         @AuthenticationPrincipal userId: Long,
@@ -33,7 +33,7 @@ class MessageController(
     }
 
     @GetMapping("/channels/{channelId}/messages")
-    fun getChannelMessages(
+    override fun getChannelMessages(
         @PathVariable channelId: Long,
         @ModelAttribute @Valid condition: MessageCursorCondition,
         @AuthenticationPrincipal userId: Long,
@@ -44,7 +44,7 @@ class MessageController(
     }
 
     @PostMapping("/channels/{channelId}/attachments/upload-url")
-    fun presignAttachment(
+    override fun presignAttachment(
         @PathVariable channelId: Long,
         @Valid @RequestBody request: PresignAttachmentRequest,
         @AuthenticationPrincipal userId: Long

@@ -18,10 +18,10 @@ import org.springframework.web.bind.annotation.RestController
 class AuthController(
     private val sessionService: SessionService,
     private val loginUseCase: LoginUseCase,
-) {
+) : AuthApi {
 
     @PostMapping("/auth/login")
-    fun login(
+    override fun login(
         @RequestBody @Valid request: LoginRequest,
         httpRequest: HttpServletRequest,
         httpResponse: HttpServletResponse,
@@ -34,7 +34,7 @@ class AuthController(
     }
 
     @GetMapping("/auth/csrf")
-    fun getCsrfToken(csrfToken: CsrfToken): ResponseEntity<CsrfTokenResponse> {
+    override fun getCsrfToken(csrfToken: CsrfToken): ResponseEntity<CsrfTokenResponse> {
         return ResponseEntity.ok(CsrfTokenResponse.from(csrfToken))
     }
 }
