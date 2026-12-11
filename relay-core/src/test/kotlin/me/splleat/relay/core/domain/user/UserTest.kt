@@ -5,7 +5,8 @@ import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertDoesNotThrow
 import org.junit.jupiter.api.assertThrows
-import java.time.LocalDateTime
+import java.time.Instant
+
 
 class UserTest {
 
@@ -15,7 +16,7 @@ class UserTest {
         val invalidPassword = "invalid-password"
         val savedPassword = "hashed-password"
         val user = User.register("테스트", "test@test.com", savedPassword)
-        val at = LocalDateTime.of(2026, 11, 5, 19, 41)
+        val at = Instant.parse("2026-11-05T19:41:00.00Z")
 
         // when
         val exception = assertThrows<BusinessException> { user.login(invalidPassword, { _, _ -> false }, at) }
@@ -33,7 +34,7 @@ class UserTest {
         val rawPassword = "raw-password"
         val savedPassword = "hashed-password"
         val user = User.register("테스트", "test@test.com", savedPassword)
-        val at = LocalDateTime.of(2026, 11, 5, 19, 41)
+        val at = Instant.parse("2026-11-05T19:41:00.00Z")
 
         // when
         assertDoesNotThrow { user.login(rawPassword, { _, _ -> true }, at) }
@@ -49,7 +50,7 @@ class UserTest {
         val invalidPassword = "invalid-password"
         val savedPassword = "hashed-password"
         val user = User.register("테스트", "test@test.com", savedPassword)
-        val at = LocalDateTime.of(2026, 11, 5, 19, 41)
+        val at = Instant.parse("2026-11-05T19:41:00.00Z")
 
         user.withdraw()
 
@@ -69,7 +70,7 @@ class UserTest {
         val rawPassword = "raw-password"
         val savedPassword = "hashed-password"
         val user = User.register("테스트", "test@test.com", savedPassword)
-        val at = LocalDateTime.of(2026, 11, 5, 19, 41)
+        val at = Instant.parse("2026-11-05T19:41:00.00Z")
 
         user.withdraw()
 
