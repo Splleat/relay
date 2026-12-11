@@ -4,7 +4,7 @@ import jakarta.persistence.Entity
 import jakarta.persistence.Table
 import me.splleat.relay.core.common.BusinessException
 import me.splleat.relay.core.domain.SoftDeletableEntity
-import java.time.LocalDateTime
+import java.time.Instant
 
 @Entity
 @Table(name = "users")
@@ -28,7 +28,7 @@ open class User private constructor(
     var statusMessage: String? = null
         protected set
 
-    var lastLoginAt: LocalDateTime? = null
+    var lastLoginAt: Instant? = null
         protected set
 
     companion object {
@@ -42,7 +42,7 @@ open class User private constructor(
     fun login(
         rawPassword: String,
         matches: (raw: String, hash: String) -> Boolean,
-        at: LocalDateTime,
+        at: Instant,
     ) {
         if (!matches(rawPassword, passwordHash)) {
             throw BusinessException(UserErrorCode.INVALID_CREDENTIALS)

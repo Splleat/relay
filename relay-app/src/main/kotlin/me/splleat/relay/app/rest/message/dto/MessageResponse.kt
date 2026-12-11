@@ -2,7 +2,8 @@ package me.splleat.relay.app.rest.message.dto
 
 import me.splleat.relay.core.application.message.dto.AttachmentResult
 import me.splleat.relay.core.application.message.dto.MessageResult
-import java.time.LocalDateTime
+import java.time.Instant
+
 
 data class MessageResponse(
     val messageId: Long,
@@ -10,7 +11,7 @@ data class MessageResponse(
     val senderId: Long,
     val content: String,
     val attachments: List<AttachmentResponse>,
-    val createdAt: LocalDateTime,
+    val createdAt: Instant,
 ) {
     companion object {
         fun from(result: MessageResult) =
