@@ -7,6 +7,7 @@ import jakarta.validation.constraints.Positive
 import jakarta.validation.constraints.Size
 import me.splleat.relay.core.application.message.dto.SendAttachmentCommand
 import me.splleat.relay.core.application.message.dto.SendMessageCommand
+import me.splleat.relay.core.domain.message.AttachmentPolicy
 import java.util.UUID
 
 data class SendMessageRequest(
@@ -18,7 +19,7 @@ data class SendMessageRequest(
     @field:NotNull
     val idempotencyKey: UUID,
 
-    @field:Size(max = 10)
+    @field:Size(max = AttachmentPolicy.MAX_COUNT)
     @field:Valid
     val attachments: List<SendAttachmentRequest> = emptyList()
 ) {

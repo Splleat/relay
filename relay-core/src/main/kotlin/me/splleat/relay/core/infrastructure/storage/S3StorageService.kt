@@ -25,7 +25,7 @@ class S3StorageService(
 ) {
 
     fun presign(prefix: String, name: String, contentType: String, size: Long): Presign {
-        val objectKey = "$prefix/${UUID.randomUUID()}${extractExtension(name)}"
+        val objectKey = "$prefix${UUID.randomUUID()}${extractExtension(name)}"
 
         val request = PutObjectRequest.builder()
             .key(objectKey)

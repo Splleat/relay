@@ -8,6 +8,7 @@ enum class MessageErrorCode(
     override val message: String,
 ) : ErrorCode {
 
+    TOO_MANY_ATTACHMENTS(ErrorType.BAD_REQUEST, "첨부파일이 너무 많습니다."),
     EMPTY_MESSAGE(ErrorType.BAD_REQUEST, "본문과 첨부파일이 모두 존재하지 않습니다.");
 
     override val code: String
