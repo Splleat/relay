@@ -21,10 +21,10 @@ class UserController(
     private val getMyProfileUseCase: GetMyProfileUseCase,
     private val presignProfileImageUseCase: PresignProfileImageUseCase,
     private val updateProfileImageUseCase: UpdateProfileImageUseCase
-) {
+) : UserApi {
 
     @PostMapping("/users")
-    fun signUp(@Valid @RequestBody request: SignUpRequest): ResponseEntity<Unit> {
+    override fun signUp(@Valid @RequestBody request: SignUpRequest): ResponseEntity<Unit> {
         val userId = signUpUseCase.execute(request.toCommand())
         val location = createLocation(userId)
 
@@ -33,7 +33,7 @@ class UserController(
     }
 
     @PostMapping("/users/me/profile-image/upload-url")
-    fun presignProfileImage(
+    override fun presignProfileImage(
         @Valid @RequestBody request: PresignProfileImageRequest,
         @AuthenticationPrincipal userId: Long,
     ): ResponseEntity<PresignResponse> {
@@ -43,7 +43,7 @@ class UserController(
     }
 
     @PatchMapping("/users/me/profile-image")
-    fun updateProfileImage(
+    override fun updateProfileImage(
         @Valid @RequestBody request: UpdateProfileImageRequest,
         @AuthenticationPrincipal userId: Long
     ): ResponseEntity<Void> {
@@ -53,7 +53,7 @@ class UserController(
     }
 
     @GetMapping("/users/me")
-    fun getMyProfile(@AuthenticationPrincipal userId: Long): ResponseEntity<UserResponse> {
+    override fun getMyProfile(@AuthenticationPrincipal userId: Long): ResponseEntity<UserResponse> {
         val user = getMyProfileUseCase.execute(userId)
 
         return ResponseEntity.ok(UserResponse.from(user))
