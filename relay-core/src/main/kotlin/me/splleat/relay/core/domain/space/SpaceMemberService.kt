@@ -40,7 +40,7 @@ class SpaceMemberService(
     }
 
     @Transactional(readOnly = true)
-    fun validShareSpace(userId: Long, targetId: Long) {
+    fun validateSharedSpace(userId: Long, targetId: Long) {
         if (!repository.existsSharedSpace(userId, targetId)) {
             throw BusinessException(SpaceMemberErrorCode.NOT_FOUND)
         }
