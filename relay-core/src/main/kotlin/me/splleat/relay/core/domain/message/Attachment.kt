@@ -9,7 +9,8 @@ import me.splleat.relay.core.domain.BaseEntity
 open class Attachment private constructor(
     messageId: Long,
     originalName: String,
-    url: String,
+    fileKey: String,
+    contentType: String,
     size: Long
 ) : BaseEntity() {
 
@@ -19,14 +20,17 @@ open class Attachment private constructor(
     var originalName: String = originalName
         protected set
 
-    var url: String = url
+    var fileKey: String = fileKey
+        protected set
+
+    var contentType: String = contentType
         protected set
 
     var size: Long = size
         protected set
 
     companion object {
-        fun create(messageId: Long, originalName: String, url: String, size: Long) =
-            Attachment(messageId, originalName, url, size)
+        fun create(messageId: Long, originalName: String, fileKey: String, contentType: String, size: Long) =
+            Attachment(messageId, originalName, fileKey, contentType, size)
     }
 }

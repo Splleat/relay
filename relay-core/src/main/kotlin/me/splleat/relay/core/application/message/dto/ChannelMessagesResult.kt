@@ -8,10 +8,14 @@ data class ChannelMessagesResult(
     val hasNext: Boolean,
 ) {
     companion object {
-        fun of(slice: MessageSlice, cursor: MessageCursor) = when (cursor) {
-            MessageCursor.Newest -> ChannelMessagesResult(slice.messages.map(MessageResult::from), hasPrev = slice.hasMore, hasNext = false)
-            is MessageCursor.After -> ChannelMessagesResult(slice.messages.map(MessageResult::from), hasPrev = true, hasNext = slice.hasMore)
-            is MessageCursor.Before -> ChannelMessagesResult(slice.messages.map(MessageResult::from), hasPrev = slice.hasMore, hasNext = true)
+        fun of(slice: MessageSlice, cursor: MessageCursor, attachments: Map<Long, List<AttachmentResult>>): ChannelMessagesResult {
+            val messages = slice.messages.map { MessageResult.from(it, attachments[it.requireId()].orEmpty()) }
+
+            return when (cursor) {
+                MessageCursor.Newest -> ChannelMessagesResult(messages, hasPrev = slice.hasMore, hasNext = false)
+                is MessageCursor.After -> ChannelMessagesResult(messages, hasPrev = true, hasNext = slice.hasMore)
+                is MessageCursor.Before -> ChannelMessagesResult(messages, hasPrev = slice.hasMore, hasNext = true)
+            }
         }
     }
 }

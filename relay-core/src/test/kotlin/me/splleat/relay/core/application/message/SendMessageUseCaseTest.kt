@@ -53,7 +53,8 @@ class SendMessageUseCaseTest {
             user.requireId(),
             channel.requireId(),
             "테스트 메시지",
-            UUID.randomUUID()
+            UUID.randomUUID(),
+            emptyList()
         )
 
         // when
@@ -66,7 +67,8 @@ class SendMessageUseCaseTest {
 
         message.shouldNotBeNull()
 
-        val event = events.stream(MessageCreatedEvent::class.java).toList()
+        val event = events.stream(MessageCreatedEvent::class.java)
+            .toList()
 
         event shouldHaveSize 1
     }
@@ -82,7 +84,8 @@ class SendMessageUseCaseTest {
             user.requireId(),
             channel.requireId(),
             "테스트 메시지",
-            UUID.randomUUID()
+            UUID.randomUUID(),
+            emptyList()
         )
 
         // when
@@ -96,7 +99,8 @@ class SendMessageUseCaseTest {
 
         messageRepository.count() shouldBe 1
 
-        val event = events.stream(MessageCreatedEvent::class.java).toList()
+        val event = events.stream(MessageCreatedEvent::class.java)
+            .toList()
 
         event shouldHaveSize 1
     }
@@ -111,7 +115,8 @@ class SendMessageUseCaseTest {
             user.requireId(),
             channel.requireId(),
             "테스트 메시지",
-            UUID.randomUUID()
+            UUID.randomUUID(),
+            emptyList()
         )
 
         // when
@@ -121,7 +126,8 @@ class SendMessageUseCaseTest {
 
         messageRepository.count() shouldBe 0
 
-        val event = events.stream(MessageCreatedEvent::class.java).toList()
+        val event = events.stream(MessageCreatedEvent::class.java)
+            .toList()
 
         event shouldHaveSize 0
     }

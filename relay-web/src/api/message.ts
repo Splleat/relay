@@ -1,8 +1,17 @@
 import { fetchApi } from './client.ts';
+import type { PresignResponse } from './storage.ts';
+
+export interface SendAttachmentRequest {
+    name: string;
+    fileKey: string;
+    contentType: string;
+    size: number;
+}
 
 export interface SendMessageRequest {
     content: string;
     idempotencyKey: string;
+    attachments: SendAttachmentRequest[];
 }
 
 export interface SendMessageResponse {
@@ -10,11 +19,20 @@ export interface SendMessageResponse {
     message: MessageResponse;
 }
 
+export interface AttachmentResponse {
+    id: string;
+    name: string;
+    url: string;
+    contentType: string;
+    size: number;
+}
+
 export interface MessageResponse {
     messageId: string;
     channelId: string;
     senderId: string;
     content: string;
+    attachments: AttachmentResponse[];
     createdAt: string;
 }
 
@@ -24,12 +42,29 @@ export interface ChannelMessageResponse {
     hasNext: boolean;
 }
 
+export interface PresignAttachmentRequest {
+    name: string;
+    contentType: string;
+    size: number;
+}
+
 export async function sendMessage(
     channelId: string,
     request: SendMessageRequest,
 ): Promise<SendMessageResponse> {
     return await fetchApi<SendMessageResponse>(
         `/channels/${channelId}/messages`,
+        'POST',
+        request,
+    );
+}
+
+export async function presignAttachment(
+    channelId: string,
+    request: PresignAttachmentRequest,
+): Promise<PresignResponse> {
+    return await fetchApi<PresignResponse>(
+        `/channels/${channelId}/attachments/upload-url`,
         'POST',
         request,
     );

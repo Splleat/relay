@@ -1,5 +1,6 @@
 import type { MessageResponse } from '../../api/message.ts';
 import type { ChannelMemberResponse } from '../../api/channel.ts';
+import { MessageAttachments } from './MessageAttachments.tsx';
 
 export function MessageItem({
     sender,
@@ -34,9 +35,12 @@ export function MessageItem({
                         {formatTime(message.createdAt)}
                     </time>
                 </div>
-                <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap">
-                    {message.content}
-                </p>
+                {message.content && (
+                    <p className="text-[15px] leading-relaxed break-words whitespace-pre-wrap">
+                        {message.content}
+                    </p>
+                )}
+                <MessageAttachments attachments={message.attachments} />
             </div>
         </div>
     );

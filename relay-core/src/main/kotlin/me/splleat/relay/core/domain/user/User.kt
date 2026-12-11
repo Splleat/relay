@@ -22,7 +22,7 @@ open class User private constructor(
 
     private var passwordHash: String = passwordHash
 
-    var imageUrl: String? = null
+    var imageKey: String? = null
         protected set
 
     var statusMessage: String? = null
@@ -56,7 +56,7 @@ open class User private constructor(
     }
 
     fun updateProfileImage(key: String) {
-        this.imageUrl = key
+        this.imageKey = key
     }
 
     fun withdraw() {

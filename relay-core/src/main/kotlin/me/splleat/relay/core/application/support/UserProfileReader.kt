@@ -20,7 +20,7 @@ class UserProfileReader(
     }
 
     private fun toProfile(user: User): UserProfile {
-        val imageUrl = user.imageUrl?.let { storageService.keyToPublicUrl(it) }
+        val imageUrl = user.imageKey?.let { storageService.keyToPublicUrl(it) }
 
         return UserProfile.from(user, imageUrl)
     }
