@@ -20,4 +20,20 @@ interface ChannelMemberRepository : JpaRepository<ChannelMember, Long> {
         userId: Long,
         channelId: Long,
     ): ChannelMember?
+
+    @Query("""
+        SELECT DISTINCT c.spaceId
+        FROM ChannelMember cm
+        JOIN Channel c ON c.id = cm.channelId
+        WHERE cm.userId = :userId
+            AND c.spaceId IS NOT NULL
+            AND EXISTS (
+                SELECT 1
+                FROM Message m
+                WHERE m.channelId = cm.channelId
+                    AND m.id > COALESCE(cm.lastReadMessageId, 0)
+                    AND m.userId <> :userId
+            )
+    """)
+    fun findUnreadSpaceIds(userId: Long): List<Long>
 }

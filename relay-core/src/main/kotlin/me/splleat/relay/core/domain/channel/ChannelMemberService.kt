@@ -45,4 +45,9 @@ class ChannelMemberService(
         return repository.findByUserIdAndChannelId(userId, channelId)
             ?: throw BusinessException(ChannelErrorCode.NOT_FOUND)
     }
+
+    @Transactional(readOnly = true)
+    fun getUnreadSpaceIds(userId: Long): List<Long> {
+        return repository.findUnreadSpaceIds(userId)
+    }
 }

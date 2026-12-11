@@ -130,8 +130,8 @@ class SpaceControllerTest {
     fun `내 스페이스 목록을 조회하면 200과 목록을 반환한다`() {
         // given
         val spaceList = listOf(
-            SpaceSummaryResult(id = 1L, name = "개인 스페이스", type = SpaceType.PERSONAL),
-            SpaceSummaryResult(id = 2L, name = "팀 스페이스", type = SpaceType.SHARED),
+            SpaceSummaryResult(id = 1L, name = "개인 스페이스", type = SpaceType.PERSONAL, hasUnread = false),
+            SpaceSummaryResult(id = 2L, name = "팀 스페이스", type = SpaceType.SHARED, hasUnread = false),
         )
 
         given { getJoinedSpacesUseCase.execute(1L) } returns JoinedSpacesResult(spaceList)

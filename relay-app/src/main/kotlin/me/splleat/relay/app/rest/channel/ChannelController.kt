@@ -67,7 +67,7 @@ class ChannelController(
     }
 
     @PatchMapping("/channels/{channelId}/read")
-    fun updateLastReadMessage(
+    override fun updateLastReadMessage(
         @PathVariable channelId: Long,
         @Valid @RequestBody request: UpdateLastReadMessageRequest,
         @AuthenticationPrincipal userId: Long,
