@@ -24,7 +24,7 @@ export interface AttachmentResponse {
     name: string;
     url: string;
     contentType: string;
-    size: number;
+    size: string;
 }
 
 export interface MessageResponse {

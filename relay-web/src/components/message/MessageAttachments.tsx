@@ -60,7 +60,7 @@ export function MessageAttachments({
                             {file.name}
                         </p>
                         <p className="text-xs text-muted">
-                            {formatFileSize(file.size)}
+                            {formatFileSize(Number(file.size))}
                         </p>
                     </div>
                 </a>
