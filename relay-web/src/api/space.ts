@@ -8,6 +8,7 @@ export interface SpaceSummaryResponse {
     id: string;
     name: string;
     type: SpaceType;
+    hasUnread: boolean;
 }
 
 export interface SpaceResponse {
@@ -20,6 +21,7 @@ export interface SpaceResponse {
 export interface SpaceChannelSummaryResponse {
     id: string;
     name: string;
+    hasUnread: boolean;
 }
 
 export interface CreateSpaceRequest {

@@ -2,18 +2,21 @@ import { useEffect, useState } from 'react';
 import { NavLink, useOutlet } from 'react-router';
 import { type DirectChannelResponse, getDirectChannels } from '../api/dm.ts';
 import { Avatar } from '../ui/Avatar.tsx';
+import { UnreadDot } from '../ui/UnreadDot.tsx';
+import { useUnread } from '../hooks/useUnread.ts';
 
 export function DmPage() {
     const [directChannels, setDirectChannels] = useState<
         DirectChannelResponse[]
     >([]);
     const outlet = useOutlet();
+    const { readVersion } = useUnread();
 
     useEffect(() => {
         getDirectChannels().then((response) =>
             setDirectChannels(response.directChannels),
         );
-    }, []);
+    }, [readVersion]);
 
     return (
         <div className="flex min-w-0 flex-1">
@@ -41,6 +44,9 @@ export function DmPage() {
                         >
                             <Avatar name={dm.name} imageUrl={dm.imageUrl} />
                             <span className="truncate">{dm.name}</span>
+                            {dm.hasUnread && (
+                                <UnreadDot className="ml-auto size-2 bg-accent" />
+                            )}
                         </NavLink>
                     ))}
                 </nav>

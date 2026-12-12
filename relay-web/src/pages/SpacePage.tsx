@@ -10,6 +10,7 @@ import { SpaceMemberPanel } from '../components/space/SpaceMemberPanel.tsx';
 import { SpaceRightRail } from '../components/space/SpaceRightRail.tsx';
 import { useRequiredParam } from '../hooks/useRequiredParam.ts';
 import { useCurrentUser } from '../hooks/useCurrentUser.ts';
+import { useUnread } from '../hooks/useUnread.ts';
 import { useOutlet } from 'react-router';
 
 export function SpacePage() {
@@ -19,6 +20,7 @@ export function SpacePage() {
     const currentUser = useCurrentUser();
     const [isMemberPanelOpen, setIsMemberPanelOpen] = useState(true);
     const outlet = useOutlet();
+    const { readVersion } = useUnread();
 
     const loadSpace = useCallback(() => {
         getSpace(spaceId).then(setSpace);
@@ -32,8 +34,11 @@ export function SpacePage() {
 
     useEffect(() => {
         loadSpace();
+    }, [loadSpace, readVersion]);
+
+    useEffect(() => {
         loadMembers();
-    }, [loadSpace, loadMembers]);
+    }, [loadMembers]);
 
     if (!space) {
         return null;
