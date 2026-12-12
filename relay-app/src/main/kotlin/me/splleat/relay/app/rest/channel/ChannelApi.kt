@@ -9,6 +9,7 @@ import me.splleat.relay.app.rest.channel.dto.ChannelResponse
 import me.splleat.relay.app.rest.channel.dto.CreateSpaceChannelRequest
 import me.splleat.relay.app.rest.channel.dto.DirectChannelListResponse
 import me.splleat.relay.app.rest.channel.dto.OpenDirectChannelRequest
+import me.splleat.relay.app.rest.channel.dto.UpdateLastReadMessageRequest
 import org.springframework.http.ResponseEntity
 
 @Tag(name = "Channel", description = "채널, DM")
@@ -52,4 +53,16 @@ interface ChannelApi {
         channelId: Long,
         @Parameter(hidden = true) userId: Long,
     ): ResponseEntity<ChannelResponse>
+
+    @Operation(summary = "읽음 처리", description = "채널을 어디까지 읽었는지 기록, 이전 위치보다 앞의 메시지면 무시")
+    @ApiResponses(
+        ApiResponse(responseCode = "204", description = "처리 성공"),
+        ApiResponse(responseCode = "400", description = "요청 형식이 올바르지 않음"),
+        ApiResponse(responseCode = "404", description = "존재하지 않거나 멤버가 아닌 채널, 채널에 없는 메시지"),
+    )
+    fun updateLastReadMessage(
+        channelId: Long,
+        request: UpdateLastReadMessageRequest,
+        @Parameter(hidden = true) userId: Long,
+    ): ResponseEntity<Unit>
 }

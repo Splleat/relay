@@ -39,4 +39,19 @@ class ChannelMemberService(
     fun isChannelMember(userId: Long, channelId: Long): Boolean {
         return repository.existsByUserIdAndChannelId(userId, channelId)
     }
+
+    @Transactional(readOnly = true)
+    fun getChannelMember(userId: Long, channelId: Long): ChannelMember {
+        return repository.findByUserIdAndChannelId(userId, channelId)
+            ?: throw BusinessException(ChannelErrorCode.NOT_FOUND)
+    }
+
+    @Transactional(readOnly = true)
+    fun getUnreadSpaceIds(userId: Long): List<Long> {
+        return repository.findUnreadSpaceIds(userId)
+    }
+
+    @Transactional(readOnly = true)
+    fun getUnreadChannelIds(userId: Long, channelIds: List<Long>) =
+        repository.findUnreadChannelIds(userId, channelIds)
 }

@@ -1,6 +1,7 @@
 import type { SpaceChannelSummaryResponse } from '../../api/space.ts';
 import { NavLink } from 'react-router';
 import { CreateSpaceChannelButton } from './CreateSpaceChannelButton.tsx';
+import { UnreadDot } from '../../ui/UnreadDot.tsx';
 
 export function SpaceChannelSidebar({
     spaceId,
@@ -40,6 +41,9 @@ export function SpaceChannelSidebar({
                         >
                             <span className="text-muted">#</span>
                             <span className="truncate">{channel.name}</span>
+                            {channel.hasUnread && (
+                                <UnreadDot className="ml-auto size-2 bg-accent" />
+                            )}
                         </NavLink>
                     ))}
             </nav>

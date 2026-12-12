@@ -1,5 +1,6 @@
 package me.splleat.relay.core.domain.message
 
+import me.splleat.relay.core.common.BusinessException
 import org.springframework.data.domain.Limit
 import org.springframework.stereotype.Service
 import org.springframework.transaction.annotation.Transactional
@@ -46,5 +47,12 @@ class MessageService(
             .let { if (reverse) it.asReversed() else it }
 
         return MessageSlice(sliceMessages, messages.size > limit)
+    }
+
+    @Transactional(readOnly = true)
+    fun validateChannelMessage(channelId: Long, messageId: Long) {
+        if (!repository.existsByChannelIdAndId(channelId, messageId)) {
+            throw BusinessException(MessageErrorCode.NOT_FOUND)
+        }
     }
 }

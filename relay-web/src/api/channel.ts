@@ -15,6 +15,17 @@ export interface ChannelMemberResponse {
     imageUrl: string | null;
 }
 
+export interface UpdateLastReadMessageRequest {
+    messageId: string;
+}
+
 export async function getChannel(channelId: string): Promise<ChannelResponse> {
     return await fetchApi<ChannelResponse>(`/channels/${channelId}`);
+}
+
+export async function updateLastReadMessage(
+    channelId: string,
+    request: UpdateLastReadMessageRequest,
+) {
+    await fetchApi<void>(`/channels/${channelId}/read`, 'PATCH', request);
 }

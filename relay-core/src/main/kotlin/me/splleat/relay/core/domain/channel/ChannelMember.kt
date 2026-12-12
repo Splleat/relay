@@ -23,4 +23,8 @@ open class ChannelMember private constructor(
         fun create(userId: Long, channelId: Long) =
             ChannelMember(userId, channelId)
     }
+
+    fun updateLastReadMessage(messageId: Long) {
+        lastReadMessageId = messageId.coerceAtLeast(lastReadMessageId ?: 0)
+    }
 }

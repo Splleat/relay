@@ -27,4 +27,19 @@ class ChannelMemberServiceTest {
             .isEqualTo(ChannelMemberErrorCode.ALREADY_JOINED)
     }
 
+    @Test
+    fun `채널 멤버가 아닌 사용자의 채널 멤버를 조회하면 예외가 발생한다`() {
+        // given
+        val userId = 1L
+        val channelId = 1L
+
+        given { repository.findByUserIdAndChannelId(userId, channelId) } returns null
+
+        // when
+        val exception = assertThrows<BusinessException> { service.getChannelMember(userId, channelId) }
+
+        // then
+        assertThat(exception.errorCode)
+            .isEqualTo(ChannelErrorCode.NOT_FOUND)
+    }
 }

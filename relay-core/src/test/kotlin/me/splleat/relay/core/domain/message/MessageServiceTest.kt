@@ -3,8 +3,10 @@ package me.splleat.relay.core.domain.message
 import io.kotest.matchers.shouldBe
 import io.mockk.bdd.given
 import io.mockk.mockk
+import me.splleat.relay.core.common.BusinessException
 import me.splleat.relay.core.fixture.createMessage
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.springframework.data.domain.Limit
 
 class MessageServiceTest {
@@ -94,5 +96,20 @@ class MessageServiceTest {
         result.hasMore shouldBe false
         result.messages.first().content shouldBe "테스트 메시지1"
         result.messages.last().content shouldBe "테스트 메시지$limit"
+    }
+
+    @Test
+    fun `채널에 없는 메시지로 검증하면 예외가 발생한다`() {
+        // given
+        val channelId = 1L
+        val messageId = 1L
+
+        given { repository.existsByChannelIdAndId(channelId, messageId) } returns false
+
+        // when
+        val exception = assertThrows<BusinessException> { service.validateChannelMessage(channelId, messageId) }
+
+        // then
+        exception.errorCode shouldBe MessageErrorCode.NOT_FOUND
     }
 }

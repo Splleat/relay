@@ -26,7 +26,7 @@ interface SpaceApi {
     ): ResponseEntity<Unit>
 
     @Operation(summary = "참여 중인 스페이스 목록 조회", description = "개인 스페이스 포함")
-    @ApiResponse(responseCode = "200", description = "스페이스 목록")
+    @ApiResponse(responseCode = "200", description = "스페이스 목록, 다른 사용자가 보낸 안 읽은 메시지가 있으면 hasUnread가 true")
     fun getJoinedSpaces(
         @Parameter(hidden = true) userId: Long,
     ): ResponseEntity<JoinedSpacesResponse>
