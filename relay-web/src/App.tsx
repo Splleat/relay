@@ -3,6 +3,8 @@ import { SpaceSidebar } from './components/space/SpaceSidebar.tsx';
 import { useOutlet } from 'react-router';
 import { DmRailButton } from './components/dm/DmRailButton.tsx';
 import { ProfileButton } from './components/user/ProfileButton.tsx';
+import { NotificationPermissionButton } from './components/notification/NotificationPermissionButton.tsx';
+import { MessageNotifier } from './components/notification/MessageNotifier.tsx';
 
 function App() {
     const outlet = useOutlet();
@@ -13,6 +15,7 @@ function App() {
                 <DmRailButton />
                 <div className="h-0.5 w-8 shrink-0 rounded-full bg-rail-item" />
                 <SpaceSidebar />
+                <NotificationPermissionButton />
                 <ProfileButton />
                 <LogoutButton />
             </aside>
@@ -23,6 +26,7 @@ function App() {
                     </div>
                 )}
             </main>
+            <MessageNotifier />
         </div>
     );
 }
