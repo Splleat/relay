@@ -2,7 +2,6 @@ import { Navigate, Outlet } from 'react-router';
 import { useAuthStatus } from '../../hooks/useAuthStatus.ts';
 import { StatusScreen } from '../../ui/StatusScreen.tsx';
 import { SocketProvider } from '../stomp/SocketProvider.tsx';
-import { UnreadProvider } from '../unread/UnreadProvider.tsx';
 import {
     CurrentUserContext,
     ReloadCurrentUserContext,
@@ -23,9 +22,7 @@ export function RequireAuth() {
                 <CurrentUserContext value={authStatus.me}>
                     <ReloadCurrentUserContext value={reload}>
                         <SocketProvider>
-                            <UnreadProvider>
-                                <Outlet />
-                            </UnreadProvider>
+                            <Outlet />
                         </SocketProvider>
                     </ReloadCurrentUserContext>
                 </CurrentUserContext>

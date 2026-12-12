@@ -24,7 +24,14 @@ open class ChannelMember private constructor(
             ChannelMember(userId, channelId)
     }
 
-    fun updateLastReadMessage(messageId: Long) {
-        lastReadMessageId = messageId.coerceAtLeast(lastReadMessageId ?: 0)
+    fun updateLastReadMessage(messageId: Long): Boolean {
+        val current = lastReadMessageId
+        if (current != null && current >= messageId) {
+            return false
+        }
+
+        lastReadMessageId = messageId
+
+        return true
     }
 }
