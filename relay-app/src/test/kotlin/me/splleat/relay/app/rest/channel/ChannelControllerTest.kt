@@ -94,8 +94,8 @@ class ChannelControllerTest {
         // given
         val listResult = DirectChannelListResult(
             listOf(
-                DirectChannelResult(userId = 2L, channelId = 100L, name = "상대1", imageUrl = null),
-                DirectChannelResult(userId = 3L, channelId = 101L, name = "상대2", imageUrl = "https://example.com/3.png"),
+                DirectChannelResult(userId = 2L, channelId = 100L, name = "상대1", imageUrl = null, hasUnread = false),
+                DirectChannelResult(userId = 3L, channelId = 101L, name = "상대2", imageUrl = "https://example.com/3.png", hasUnread = false),
             )
         )
 

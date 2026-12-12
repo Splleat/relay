@@ -50,4 +50,8 @@ class ChannelMemberService(
     fun getUnreadSpaceIds(userId: Long): List<Long> {
         return repository.findUnreadSpaceIds(userId)
     }
+
+    @Transactional(readOnly = true)
+    fun getUnreadChannelIds(userId: Long, channelIds: List<Long>) =
+        repository.findUnreadChannelIds(userId, channelIds)
 }

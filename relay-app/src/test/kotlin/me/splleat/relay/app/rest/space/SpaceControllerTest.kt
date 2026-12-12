@@ -172,8 +172,8 @@ class SpaceControllerTest {
         // given
         val spaceId = 10L
         val channelList = listOf(
-            SpaceChannelSummaryResult(id = 1L, name = "스페이스 채널1"),
-            SpaceChannelSummaryResult(id = 2L, name = "스페이스 채널2"),
+            SpaceChannelSummaryResult(id = 1L, name = "스페이스 채널1", hasUnread = false),
+            SpaceChannelSummaryResult(id = 2L, name = "스페이스 채널2", hasUnread = false),
         )
         val spaceResult = SpaceResult(id = spaceId, name = "팀 스페이스", type = SpaceType.SHARED, channelList)
 

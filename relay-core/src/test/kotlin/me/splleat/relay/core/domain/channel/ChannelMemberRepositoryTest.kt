@@ -2,6 +2,7 @@ package me.splleat.relay.core.domain.channel
 
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContainExactly
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import me.splleat.relay.core.domain.message.MessageRepository
 import me.splleat.relay.core.domain.space.SpaceMemberRepository
 import me.splleat.relay.core.domain.space.SpaceRepository
@@ -170,6 +171,66 @@ class ChannelMemberRepositoryTest {
 
         // then
         result shouldContainExactly listOf(unreadSpaceId)
+    }
+
+    @Test
+    fun `스페이스 채널과 DM 중 안 읽은 메시지가 있는 채널만 조회한다`() {
+        // given
+        val user = userRepository.saveUser().requireId()
+        val other = userRepository.saveUser().requireId()
+        val (_, unreadChannelId) = saveSpaceChannel()
+        val (_, readChannelId) = saveSpaceChannel()
+        val unreadDmChannelId = channelRepository.saveDirectChannel().requireId()
+        joinChannel(user, unreadChannelId)
+        joinChannel(user, unreadDmChannelId)
+        sendMessage(other, unreadChannelId)
+        sendMessage(other, unreadDmChannelId)
+        val lastMessageId = sendMessage(other, readChannelId)
+        joinChannel(user, readChannelId, lastReadMessageId = lastMessageId)
+
+        // when
+        val result = channelMemberRepository.findUnreadChannelIds(
+            user,
+            listOf(unreadChannelId, readChannelId, unreadDmChannelId),
+        )
+
+        // then
+        result shouldContainExactlyInAnyOrder listOf(unreadChannelId, unreadDmChannelId)
+    }
+
+    @Test
+    fun `조회 대상에 없는 채널은 안 읽은 메시지가 있어도 조회되지 않는다`() {
+        // given
+        val user = userRepository.saveUser().requireId()
+        val other = userRepository.saveUser().requireId()
+        val (_, targetChannelId) = saveSpaceChannel()
+        val (_, excludedChannelId) = saveSpaceChannel()
+        joinChannel(user, targetChannelId)
+        joinChannel(user, excludedChannelId)
+        sendMessage(other, targetChannelId)
+        sendMessage(other, excludedChannelId)
+
+        // when
+        val result = channelMemberRepository.findUnreadChannelIds(user, listOf(targetChannelId))
+
+        // then
+        result shouldContainExactly listOf(targetChannelId)
+    }
+
+    @Test
+    fun `조회 대상 채널이 없으면 빈 목록을 반환한다`() {
+        // given
+        val user = userRepository.saveUser().requireId()
+        val other = userRepository.saveUser().requireId()
+        val (_, channelId) = saveSpaceChannel()
+        joinChannel(user, channelId)
+        sendMessage(other, channelId)
+
+        // when
+        val result = channelMemberRepository.findUnreadChannelIds(user, emptyList())
+
+        // then
+        result.shouldBeEmpty()
     }
 
     private fun saveSpaceChannel(): Pair<Long, Long> {
