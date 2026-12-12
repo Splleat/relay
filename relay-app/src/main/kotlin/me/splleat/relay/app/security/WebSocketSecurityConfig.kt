@@ -25,6 +25,7 @@ class WebSocketSecurityConfig(
             ).permitAll()
             .simpTypeMatchers(SimpMessageType.MESSAGE).denyAll()
             .simpSubscribeDestMatchers("/sub/channels/{channelId}").access(channelMemberAuthorization)
+            .simpSubscribeDestMatchers("/user/queue/events").permitAll()
             .anyMessage().denyAll()
 
         return messages.build()
