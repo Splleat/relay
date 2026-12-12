@@ -27,7 +27,7 @@ class MessageArrivedListener(
                 messagingTemplate.convertAndSendToUser(
                     it.toString(),
                     "/queue/events",
-                    MessageArrivedEvent(channel.spaceId, event.message.channelId))
+                    MessageArrivedUserEvent(channel.spaceId, event.message.channelId))
             }
     }
 }
