@@ -9,6 +9,7 @@ export interface DirectChannelResponse {
     channelId: string;
     name: string;
     imageUrl: string | null;
+    hasUnread: boolean;
 }
 
 export interface OpenDirectChannelRequest {

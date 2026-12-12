@@ -21,7 +21,7 @@ class WebSocketConfig : WebSocketMessageBrokerConfigurer {
     }
 
     override fun configureMessageBroker(registry: MessageBrokerRegistry) {
-        registry.enableSimpleBroker("/sub")
+        registry.enableSimpleBroker("/sub", "/queue")
             .setHeartbeatValue(longArrayOf(10000, 10000))
             .setTaskScheduler(messageBrokerTaskScheduler)
     }

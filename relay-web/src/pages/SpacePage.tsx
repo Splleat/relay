@@ -10,6 +10,8 @@ import { SpaceMemberPanel } from '../components/space/SpaceMemberPanel.tsx';
 import { SpaceRightRail } from '../components/space/SpaceRightRail.tsx';
 import { useRequiredParam } from '../hooks/useRequiredParam.ts';
 import { useCurrentUser } from '../hooks/useCurrentUser.ts';
+import { useSocket } from '../hooks/useSocket.ts';
+import { useUserEvent } from '../hooks/useUserEvent.ts';
 import { useOutlet } from 'react-router';
 
 export function SpacePage() {
@@ -19,6 +21,7 @@ export function SpacePage() {
     const currentUser = useCurrentUser();
     const [isMemberPanelOpen, setIsMemberPanelOpen] = useState(true);
     const outlet = useOutlet();
+    const { connectionCount } = useSocket();
 
     const loadSpace = useCallback(() => {
         getSpace(spaceId).then(setSpace);
@@ -32,8 +35,27 @@ export function SpacePage() {
 
     useEffect(() => {
         loadSpace();
+    }, [loadSpace, connectionCount]);
+
+    useUserEvent((event) => {
+        const hasUnread = event.type === 'MESSAGE_ARRIVED';
+
+        setSpace(
+            (current) =>
+                current && {
+                    ...current,
+                    channels: current.channels.map((channel) =>
+                        channel.id === event.channelId
+                            ? { ...channel, hasUnread }
+                            : channel,
+                    ),
+                },
+        );
+    });
+
+    useEffect(() => {
         loadMembers();
-    }, [loadSpace, loadMembers]);
+    }, [loadMembers]);
 
     if (!space) {
         return null;

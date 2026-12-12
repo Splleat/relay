@@ -23,4 +23,15 @@ open class ChannelMember private constructor(
         fun create(userId: Long, channelId: Long) =
             ChannelMember(userId, channelId)
     }
+
+    fun updateLastReadMessage(messageId: Long): Boolean {
+        val current = lastReadMessageId
+        if (current != null && current >= messageId) {
+            return false
+        }
+
+        lastReadMessageId = messageId
+
+        return true
+    }
 }

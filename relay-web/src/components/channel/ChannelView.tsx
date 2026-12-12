@@ -5,6 +5,7 @@ import { ChannelHeader } from './ChannelHeader.tsx';
 import { ChannelBody } from './ChannelBody.tsx';
 import { MessageInput } from './MessageInput.tsx';
 import { useSocket } from '../../hooks/useSocket.ts';
+import { useMarkAsRead } from '../../hooks/useMarkAsRead.ts';
 
 function mergeMessages(
     current: MessageResponse[],
@@ -26,11 +27,18 @@ function mergeMessages(
 }
 
 export function ChannelView({ channelId }: { channelId: string }) {
-    const { isConnected, subscribeChannel } = useSocket();
+    const { isConnected, subscribeChannel, registerOpenChannel } = useSocket();
     const [channel, setChannel] = useState<ChannelResponse | null>(null);
     const [messages, setMessages] = useState<MessageResponse[]>([]);
     const [hasPrev, setHasPrev] = useState(false);
     const [isPending, setIsPending] = useState(false);
+
+    useMarkAsRead(channelId, messages.at(-1)?.messageId);
+
+    useEffect(
+        () => registerOpenChannel(channelId),
+        [channelId, registerOpenChannel],
+    );
 
     const addMessage = useCallback((message: MessageResponse) => {
         setMessages((current) => mergeMessages(current, [message]));
