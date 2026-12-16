@@ -16,8 +16,15 @@ import me.splleat.relay.core.domain.message.MessageService
 import me.splleat.relay.core.infrastructure.storage.FileMetadata
 import me.splleat.relay.core.infrastructure.storage.S3StorageService
 import org.springframework.context.ApplicationEventPublisher
+import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.resilience.annotation.Retryable
 import org.springframework.transaction.support.TransactionTemplate
 
+@Retryable(
+    includes = [DataIntegrityViolationException::class],
+    maxRetries = 1,
+    delay = 0
+)
 @UseCase
 class SendMessageUseCase(
     private val channelMemberService: ChannelMemberService,
