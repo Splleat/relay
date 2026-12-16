@@ -23,6 +23,7 @@ class SecurityConfig(
                 authorize("/api/v1/auth/csrf", permitAll)
                 authorize("/swagger-ui/**", permitAll)
                 authorize("/v3/api-docs/**", permitAll)
+                authorize("/error", permitAll)
                 authorize(anyRequest, authenticated)
             }
             logout {

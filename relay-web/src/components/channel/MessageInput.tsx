@@ -1,10 +1,18 @@
-import { type ChangeEvent, useActionState, useId, useState } from 'react';
+import {
+    type ChangeEvent,
+    type KeyboardEvent,
+    useActionState,
+    useId,
+    useState,
+} from 'react';
 import type { FormState } from '../../types/common.ts';
 import {
     type MessageResponse,
     presignAttachment,
     type SendAttachmentRequest,
     sendMessage,
+    type SendMessageRequest,
+    type SendMessageResponse,
 } from '../../api/message.ts';
 import { uploadToStorage } from '../../api/storage.ts';
 import { ApiError, getErrorMessage } from '../../api/errors.ts';
@@ -12,6 +20,7 @@ import { formatFileSize } from '../../utils/file.ts';
 
 const MAX_ATTACHMENT_SIZE = 10_000_000;
 const MAX_ATTACHMENT_COUNT = 10;
+const MAX_SEND_RETRIES = 2;
 
 async function uploadAttachment(
     channelId: string,
@@ -30,6 +39,23 @@ async function uploadAttachment(
     return { name: file.name, fileKey: key, contentType, size: file.size };
 }
 
+// 같은 멱등성 키로 다시 보내므로, 이미 저장된 메시지라면 중복 없이 그 메시지를 받는다.
+async function sendWithRetry(
+    channelId: string,
+    request: SendMessageRequest,
+    retries = MAX_SEND_RETRIES,
+): Promise<SendMessageResponse> {
+    try {
+        return await sendMessage(channelId, request);
+    } catch (error) {
+        const isRejected = error instanceof ApiError && error.status < 500;
+
+        if (isRejected || retries === 0) throw error;
+
+        return sendWithRetry(channelId, request, retries - 1);
+    }
+}
+
 export function MessageInput({
     channelId,
     onSent,
@@ -37,6 +63,7 @@ export function MessageInput({
     channelId: string;
     onSent: (message: MessageResponse) => void;
 }) {
+    const [content, setContent] = useState('');
     const [files, setFiles] = useState<File[]>([]);
     const [fileError, setFileError] = useState<string | null>(null);
 
@@ -88,7 +115,7 @@ export function MessageInput({
                     files.map((file) => uploadAttachment(channelId, file)),
                 );
 
-                const response = await sendMessage(channelId, {
+                const response = await sendWithRetry(channelId, {
                     content,
                     idempotencyKey,
                     attachments,
@@ -99,6 +126,11 @@ export function MessageInput({
 
                 return { error: null };
             } catch (error) {
+                // 전송 중에 입력한 내용이 있으면 그 앞에 되돌린다.
+                setContent((current) =>
+                    current ? `${content}\n${current}` : content,
+                );
+
                 if (error instanceof ApiError) {
                     return { error: getErrorMessage(error) };
                 }
@@ -111,6 +143,17 @@ export function MessageInput({
         { error: null },
     );
 
+    const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+        // 한글 조합 중의 Enter는 글자를 확정하는 입력이므로 전송하지 않는다.
+        if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) {
+            return;
+        }
+
+        e.preventDefault();
+
+        if (!isPending) e.currentTarget.form?.requestSubmit();
+    };
+
     const fileInputId = useId();
 
     return (
@@ -119,6 +162,7 @@ export function MessageInput({
             {state.error && <p className="form-error mb-2">{state.error}</p>}
             <form
                 action={action}
+                onSubmit={() => setContent('')}
                 className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-2 transition-colors focus-within:border-accent"
             >
                 {files.length > 0 && (
@@ -178,6 +222,9 @@ export function MessageInput({
                     <textarea
                         id="content"
                         name="content"
+                        value={content}
+                        onChange={(e) => setContent(e.target.value)}
+                        onKeyDown={handleKeyDown}
                         placeholder="메시지 전송"
                         rows={1}
                         className="max-h-40 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none field-sizing-content placeholder:text-muted"
