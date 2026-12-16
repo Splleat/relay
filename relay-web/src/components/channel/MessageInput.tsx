@@ -5,6 +5,8 @@ import {
     presignAttachment,
     type SendAttachmentRequest,
     sendMessage,
+    type SendMessageRequest,
+    type SendMessageResponse,
 } from '../../api/message.ts';
 import { uploadToStorage } from '../../api/storage.ts';
 import { ApiError, getErrorMessage } from '../../api/errors.ts';
@@ -12,6 +14,7 @@ import { formatFileSize } from '../../utils/file.ts';
 
 const MAX_ATTACHMENT_SIZE = 10_000_000;
 const MAX_ATTACHMENT_COUNT = 10;
+const MAX_SEND_RETRIES = 2;
 
 async function uploadAttachment(
     channelId: string,
@@ -28,6 +31,26 @@ async function uploadAttachment(
     await uploadToStorage(url, file, contentType);
 
     return { name: file.name, fileKey: key, contentType, size: file.size };
+}
+
+// 같은 멱등성 키로 다시 보내므로, 이미 저장된 메시지라면 중복 없이 그 메시지를 받는다.
+async function sendWithRetry(
+    channelId: string,
+    request: SendMessageRequest,
+    retries = MAX_SEND_RETRIES,
+): Promise<SendMessageResponse> {
+    try {
+        return await sendMessage(channelId, request);
+    } catch (error) {
+        const isRejected =
+            error instanceof ApiError &&
+            error.status < 500 &&
+            error.status !== 409;
+
+        if (isRejected || retries === 0) throw error;
+
+        return sendWithRetry(channelId, request, retries - 1);
+    }
 }
 
 export function MessageInput({
@@ -72,13 +95,16 @@ export function MessageInput({
 
     const [state, action, isPending] = useActionState(
         async (
-            _prevState: FormState,
+            _prevState: FormState & { content: string },
             formData: FormData,
-        ): Promise<FormState> => {
+        ): Promise<FormState & { content: string }> => {
             const content = formData.get('content') as string;
 
             if (!content.trim() && files.length === 0) {
-                return { error: '메시지를 입력하거나 파일을 첨부해주세요.' };
+                return {
+                    error: '메시지를 입력하거나 파일을 첨부해주세요.',
+                    content,
+                };
             }
 
             const idempotencyKey = crypto.randomUUID();
@@ -88,7 +114,7 @@ export function MessageInput({
                     files.map((file) => uploadAttachment(channelId, file)),
                 );
 
-                const response = await sendMessage(channelId, {
+                const response = await sendWithRetry(channelId, {
                     content,
                     idempotencyKey,
                     attachments,
@@ -97,18 +123,18 @@ export function MessageInput({
                 setFiles([]);
                 onSent(response.message);
 
-                return { error: null };
+                return { error: null, content: '' };
             } catch (error) {
                 if (error instanceof ApiError) {
-                    return { error: getErrorMessage(error) };
+                    return { error: getErrorMessage(error), content };
                 }
 
                 console.error(error);
 
-                return { error: '메시지 전송에 실패했습니다.' };
+                return { error: '메시지 전송에 실패했습니다.', content };
             }
         },
-        { error: null },
+        { error: null, content: '' },
     );
 
     const fileInputId = useId();
@@ -178,6 +204,7 @@ export function MessageInput({
                     <textarea
                         id="content"
                         name="content"
+                        defaultValue={state.content}
                         placeholder="메시지 전송"
                         rows={1}
                         className="max-h-40 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none field-sizing-content placeholder:text-muted"
