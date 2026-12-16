@@ -1,4 +1,10 @@
-import { type ChangeEvent, useActionState, useId, useState } from 'react';
+import {
+    type ChangeEvent,
+    type KeyboardEvent,
+    useActionState,
+    useId,
+    useState,
+} from 'react';
 import type { FormState } from '../../types/common.ts';
 import {
     type MessageResponse,
@@ -60,6 +66,7 @@ export function MessageInput({
     channelId: string;
     onSent: (message: MessageResponse) => void;
 }) {
+    const [content, setContent] = useState('');
     const [files, setFiles] = useState<File[]>([]);
     const [fileError, setFileError] = useState<string | null>(null);
 
@@ -95,16 +102,13 @@ export function MessageInput({
 
     const [state, action, isPending] = useActionState(
         async (
-            _prevState: FormState & { content: string },
+            _prevState: FormState,
             formData: FormData,
-        ): Promise<FormState & { content: string }> => {
+        ): Promise<FormState> => {
             const content = formData.get('content') as string;
 
             if (!content.trim() && files.length === 0) {
-                return {
-                    error: '메시지를 입력하거나 파일을 첨부해주세요.',
-                    content,
-                };
+                return { error: '메시지를 입력하거나 파일을 첨부해주세요.' };
             }
 
             const idempotencyKey = crypto.randomUUID();
@@ -123,19 +127,35 @@ export function MessageInput({
                 setFiles([]);
                 onSent(response.message);
 
-                return { error: null, content: '' };
+                return { error: null };
             } catch (error) {
+                // 전송 중에 입력한 내용이 있으면 그 앞에 되돌린다.
+                setContent((current) =>
+                    current ? `${content}\n${current}` : content,
+                );
+
                 if (error instanceof ApiError) {
-                    return { error: getErrorMessage(error), content };
+                    return { error: getErrorMessage(error) };
                 }
 
                 console.error(error);
 
-                return { error: '메시지 전송에 실패했습니다.', content };
+                return { error: '메시지 전송에 실패했습니다.' };
             }
         },
-        { error: null, content: '' },
+        { error: null },
     );
+
+    const handleKeyDown = (e: KeyboardEvent<HTMLTextAreaElement>) => {
+        // 한글 조합 중의 Enter는 글자를 확정하는 입력이므로 전송하지 않는다.
+        if (e.key !== 'Enter' || e.shiftKey || e.nativeEvent.isComposing) {
+            return;
+        }
+
+        e.preventDefault();
+
+        if (!isPending) e.currentTarget.form?.requestSubmit();
+    };
 
     const fileInputId = useId();
 
@@ -145,6 +165,7 @@ export function MessageInput({
             {state.error && <p className="form-error mb-2">{state.error}</p>}
             <form
                 action={action}
+                onSubmit={() => setContent('')}
                 className="flex flex-col gap-2 rounded-xl border border-border bg-surface p-2 transition-colors focus-within:border-accent"
             >
                 {files.length > 0 && (
@@ -204,7 +225,9 @@ export function MessageInput({
                     <textarea
                         id="content"
                         name="content"
-                        defaultValue={state.content}
+                        value={content}
+                        onChange={(e) => setContent(e.target.value)}
+                        onKeyDown={handleKeyDown}
                         placeholder="메시지 전송"
                         rows={1}
                         className="max-h-40 min-h-9 flex-1 resize-none bg-transparent px-2 py-1.5 text-[15px] outline-none field-sizing-content placeholder:text-muted"
