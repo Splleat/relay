@@ -48,10 +48,7 @@ async function sendWithRetry(
     try {
         return await sendMessage(channelId, request);
     } catch (error) {
-        const isRejected =
-            error instanceof ApiError &&
-            error.status < 500 &&
-            error.status !== 409;
+        const isRejected = error instanceof ApiError && error.status < 500;
 
         if (isRejected || retries === 0) throw error;
 
