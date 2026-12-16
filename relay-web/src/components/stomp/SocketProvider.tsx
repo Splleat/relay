@@ -25,8 +25,6 @@ export function SocketProvider({ children }: { children: ReactNode }) {
 
             if (!client?.connected) return () => {};
 
-            console.log(`채널 구독: ${channelId}`);
-
             const subscribe = client.subscribe(
                 `/sub/channels/${channelId}`,
                 (message: IMessage) => {
@@ -89,7 +87,6 @@ export function SocketProvider({ children }: { children: ReactNode }) {
                 };
             },
             onConnect: () => {
-                console.log(`소켓 연결`);
                 client.subscribe('/user/queue/events', (message: IMessage) =>
                     dispatchUserEvent(JSON.parse(message.body)),
                 );
