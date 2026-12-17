@@ -23,7 +23,7 @@ permissions:
 
 jobs:
   check:
-    name: 포맷 / 린트 / 빌드
+    name: 포맷, 린트, 빌드
     runs-on: ubuntu-latest
     defaults:
       run:
