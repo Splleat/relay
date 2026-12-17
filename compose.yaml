@@ -2,7 +2,6 @@ services:
   db:
     image: mysql:9.6.0
     container_name: mysql
-    restart: unless-stopped
     volumes:
       - mysql_data:/var/lib/mysql
     healthcheck:
@@ -17,7 +16,6 @@ services:
   redis:
     image: redis:7.4-alpine
     container_name: redis
-    restart: unless-stopped
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s

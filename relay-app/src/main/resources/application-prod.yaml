@@ -2,6 +2,9 @@ logging:
   level:
     me.splleat.relay: INFO
     org.springframework: WARN
+  structured:
+    format:
+      console: logstash
 
 server:
   servlet:

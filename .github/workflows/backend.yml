@@ -2,7 +2,7 @@ name: Backend
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, dev ]
     paths: &backend-paths
       - relay-app/**
       - relay-core/**
@@ -27,7 +27,7 @@ permissions:
 
 jobs:
   test:
-    name: 빌드·테스트
+    name: 빌드, 테스트
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

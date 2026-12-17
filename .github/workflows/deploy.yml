@@ -21,7 +21,7 @@ env:
 
 jobs:
   image:
-    name: 이미지 빌드 / 푸시
+    name: 이미지 빌드, GHCR 푸시
     runs-on: ubuntu-latest
     permissions:
       contents: read

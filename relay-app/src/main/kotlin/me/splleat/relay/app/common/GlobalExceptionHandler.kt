@@ -30,7 +30,10 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
             message = status.reasonPhrase,
         )
 
-        log.warn { "${status.value()} ${ex.javaClass.simpleName}: ${ex.message}" }
+        if (statusCode.is5xxServerError)
+            log.error(ex) { "Spring MVC 예외: status=${status.value()} exception=${ex.javaClass.simpleName}" }
+        else
+            log.info { "Spring MVC 예외: status=${status.value()} exception=${ex.javaClass.simpleName}" }
 
         return super.handleExceptionInternal(ex, body, headers, statusCode, request)
     }
@@ -50,8 +53,10 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
     }
 
     @ExceptionHandler(BusinessException::class)
-    fun handleBusiness(e: BusinessException): ResponseEntity<ApiErrorResponse> =
-            ResponseEntity.status(e.errorCode.type.status).body(ApiErrorResponse.from(e.errorCode))
+    fun handleBusiness(e: BusinessException): ResponseEntity<ApiErrorResponse> {
+        log.info { "비즈니스 예외: code=${e.errorCode.code}" }
+        return ResponseEntity.status(e.errorCode.type.status).body(ApiErrorResponse.from(e.errorCode))
+    }
 
     @ExceptionHandler(DataIntegrityViolationException::class)
     fun handleConflict(e: DataIntegrityViolationException): ResponseEntity<ApiErrorResponse> {
