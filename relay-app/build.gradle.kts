@@ -25,6 +25,11 @@ dependencies {
     implementation("org.springframework.security:spring-security-messaging")
     implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
 
+    // 모니터링
+    implementation("org.springframework.boot:spring-boot-starter-actuator")
+    runtimeOnly("io.micrometer:micrometer-registry-prometheus")
+
+    // 테스트
     testImplementation(testFixtures(project(":relay-core")))
     testImplementation("org.springframework.boot:spring-boot-starter-webmvc-test")
     testImplementation("org.springframework.boot:spring-boot-starter-security-test")
