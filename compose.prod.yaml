@@ -1,5 +1,14 @@
+x-common: &common
+  restart: unless-stopped
+  logging:
+    driver: json-file
+    options:
+      max-size: "10m"
+      max-file: "3"
+
 services:
   db:
+    <<: *common
     environment:
       MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD}
       MYSQL_USER: ${DB_USER}
@@ -7,13 +16,15 @@ services:
       MYSQL_DATABASE: ${DB_DATABASE}
     ports:
       - "127.0.0.1:${DB_PORT}:3306"
+
   redis:
+    <<: *common
     ports:
       - "127.0.0.1:${REDIS_PORT}:6379"
 
   cloudflared:
     image: cloudflare/cloudflared:2026.11.2
-    restart: unless-stopped
+    <<: *common
     command: tunnel --no-autoupdate run
     environment:
       TUNNEL_TOKEN: ${TUNNEL_TOKEN}
@@ -24,10 +35,10 @@ services:
 
   web:
     image: ghcr.io/splleat/relay-web:latest
+    <<: *common
     container_name: web
     ports:
       - "127.0.0.1:80:80"
-    restart: unless-stopped
     depends_on:
       - app
     networks:
@@ -35,6 +46,7 @@ services:
 
   app:
     image: ghcr.io/splleat/relay-app:latest
+    <<: *common
     container_name: app
     ports:
       - "127.0.0.1:8080:8080"
@@ -42,7 +54,6 @@ services:
       SPRING_PROFILES_ACTIVE: prod
     env_file:
       - .env
-    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy
