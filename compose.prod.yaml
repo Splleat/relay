@@ -82,8 +82,10 @@ services:
     depends_on:
       db:
         condition: service_healthy
+        restart: true
       redis:
         condition: service_healthy
+        restart: true
     networks:
       - relay-network
 
