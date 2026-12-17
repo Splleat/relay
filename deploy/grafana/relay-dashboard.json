@@ -5,8 +5,8 @@
     "name": "a84b21225fb4e3",
     "namespace": "stacks-1968168",
     "uid": "df9790cf-4bbd-4bb6-a9b1-3bb73c3ea942",
-    "resourceVersion": "2133444241424048128",
-    "generation": 2,
+    "resourceVersion": "2133485204230037504",
+    "generation": 6,
     "creationTimestamp": "2026-12-17T06:00:12Z",
     "labels": {
       "grafana.app/deprecatedInternalID": "3239491464945664"
@@ -15,7 +15,7 @@
       "grafana.app/createdBy": "user:dg7ifyahp7qpse",
       "grafana.app/saved-from-ui": "Grafana Cloud",
       "grafana.app/updatedBy": "user:dg7ifyahp7qpse",
-      "grafana.app/updatedTimestamp": "2026-12-17T06:08:39Z"
+      "grafana.app/updatedTimestamp": "2026-12-17T08:51:25Z"
     }
   },
   "spec": {
@@ -334,7 +334,7 @@
         "kind": "Panel",
         "spec": {
           "id": 12,
-          "title": "에러 로그",
+          "title": "앱 에러 로그 (app)",
           "description": "",
           "links": [],
           "data": {
@@ -352,28 +352,10 @@
                         "name": "grafanacloud-logs"
                       },
                       "spec": {
-                        "expr": "{container=\"app\"} |~ \"\\\\b(ERROR|WARN)\\\\b\""
+                        "expr": "{container=\"app\"} |~ \"\\\\b(ERROR|WARN)\\\\b\" |= \"$request_id\" | json | __error__=\"\" | level=~\"ERROR|WARN\" | line_format \"{{.level}} {{regexReplaceAll \\\".*\\\\\\\\.\\\" .logger_name \\\"\\\"}} {{.message}}{{if .requestId}} req={{.requestId}}{{end}}\""
                       }
                     },
                     "refId": "A",
-                    "hidden": false
-                  }
-                },
-                {
-                  "kind": "PanelQuery",
-                  "spec": {
-                    "query": {
-                      "kind": "DataQuery",
-                      "group": "loki",
-                      "version": "v0",
-                      "datasource": {
-                        "name": "grafanacloud-logs"
-                      },
-                      "spec": {
-                        "expr": "{container=\"web\"} |= \"[error]\""
-                      }
-                    },
-                    "refId": "B",
                     "hidden": false
                   }
                 }
@@ -394,7 +376,7 @@
                 "prettifyLogMessage": true,
                 "showControls": false,
                 "showFieldSelector": false,
-                "showLevel": true,
+                "showLevel": false,
                 "showLogAttributes": true,
                 "showTime": true,
                 "sortOrder": "Descending",
@@ -1235,6 +1217,90 @@
           }
         }
       },
+      "req-logs": {
+        "kind": "Panel",
+        "spec": {
+          "id": 13,
+          "title": "요청 로그",
+          "description": "",
+          "subtitle": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "grafanacloud-logs"
+                      },
+                      "spec": {
+                        "direction": "backward",
+                        "editorMode": "code",
+                        "expr": "{container=\"web\"} != \"[error]\" |= \"$request_id\" | json | __error__=\"\" | uri !~ \"/ws.*\" | line_format \"[web] {{.status}} {{.method}} {{.uri}} {{.requestTime}}s req={{.requestId}}\"",
+                        "queryType": "range"
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                },
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "grafanacloud-logs"
+                      },
+                      "spec": {
+                        "expr": "{container=\"app\"} |= \"requestId\" |= \"$request_id\" | json | __error__=\"\" | requestId!=\"\" | line_format \"[app] {{.level}} {{regexReplaceAll \\\".*\\\\\\\\.\\\" .logger_name \\\"\\\"}} {{.message}} req={{.requestId}}\""
+                      }
+                    },
+                    "refId": "B",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "logs",
+            "version": "13.4.0-49182668164",
+            "spec": {
+              "options": {
+                "dedupStrategy": "none",
+                "enableInfiniteScrolling": false,
+                "enableLogDetails": true,
+                "prettifyLogMessage": false,
+                "showControls": false,
+                "showFieldSelector": false,
+                "showLevel": false,
+                "showLogAttributes": true,
+                "showTime": true,
+                "sortOrder": "Descending",
+                "timestampResolution": "ms",
+                "unwrappedColumns": false,
+                "wrapLogMessage": false
+              },
+              "fieldConfig": {
+                "defaults": {},
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
       "rps-uri": {
         "kind": "Panel",
         "spec": {
@@ -1345,6 +1411,68 @@
                     }
                   }
                 },
+                "overrides": []
+              }
+            }
+          }
+        }
+      },
+      "web-err-logs": {
+        "kind": "Panel",
+        "spec": {
+          "id": 14,
+          "title": "웹 에러 로그 (nginx)",
+          "description": "",
+          "links": [],
+          "data": {
+            "kind": "QueryGroup",
+            "spec": {
+              "queries": [
+                {
+                  "kind": "PanelQuery",
+                  "spec": {
+                    "query": {
+                      "kind": "DataQuery",
+                      "group": "loki",
+                      "version": "v0",
+                      "datasource": {
+                        "name": "grafanacloud-logs"
+                      },
+                      "spec": {
+                        "expr": "{container=\"web\"} |= \"[error]\" | pattern \"<_> <_> [error] <_> <_> <msg>, client: <_>, server: <_>, request: \\\"<method> <uri> <_>\\\"<_>\" | line_format \"{{if .uri}}{{.method}} {{.uri}} {{.msg}}{{else}}{{__line__}}{{end}}\""
+                      }
+                    },
+                    "refId": "A",
+                    "hidden": false
+                  }
+                }
+              ],
+              "transformations": [],
+              "queryOptions": {}
+            }
+          },
+          "vizConfig": {
+            "kind": "VizConfig",
+            "group": "logs",
+            "version": "13.4.0-49182668164",
+            "spec": {
+              "options": {
+                "dedupStrategy": "none",
+                "enableInfiniteScrolling": false,
+                "enableLogDetails": true,
+                "prettifyLogMessage": true,
+                "showControls": false,
+                "showFieldSelector": false,
+                "showLevel": false,
+                "showLogAttributes": true,
+                "showTime": true,
+                "sortOrder": "Descending",
+                "timestampResolution": "ms",
+                "unwrappedColumns": false,
+                "wrapLogMessage": true
+              },
+              "fieldConfig": {
+                "defaults": {},
                 "overrides": []
               }
             }
@@ -1529,18 +1657,45 @@
               "title": "로그",
               "collapse": false,
               "layout": {
-                "kind": "AutoGridLayout",
+                "kind": "GridLayout",
                 "spec": {
-                  "maxColumnCount": 3,
-                  "columnWidthMode": "standard",
-                  "rowHeightMode": "standard",
                   "items": [
                     {
-                      "kind": "AutoGridLayoutItem",
+                      "kind": "GridLayoutItem",
                       "spec": {
+                        "x": 0,
+                        "y": 0,
+                        "width": 12,
+                        "height": 10,
                         "element": {
                           "kind": "ElementReference",
                           "name": "err-logs"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 12,
+                        "y": 0,
+                        "width": 12,
+                        "height": 10,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "web-err-logs"
+                        }
+                      }
+                    },
+                    {
+                      "kind": "GridLayoutItem",
+                      "spec": {
+                        "x": 0,
+                        "y": 10,
+                        "width": 24,
+                        "height": 12,
+                        "element": {
+                          "kind": "ElementReference",
+                          "name": "req-logs"
                         }
                       }
                     }
@@ -1581,6 +1736,22 @@
       "fiscalYearStartMonth": 0
     },
     "title": "Relay App 서비스 모니터링",
-    "variables": []
+    "variables": [
+      {
+        "kind": "TextVariable",
+        "spec": {
+          "name": "request_id",
+          "current": {
+            "text": "",
+            "value": ""
+          },
+          "query": "",
+          "label": "요청 ID",
+          "hide": "dontHide",
+          "skipUrlSync": false,
+          "description": "앱 에러 로그와 요청 로그를 requestId로 필터링 (비우면 전체)"
+        }
+      }
+    ]
   }
 }
