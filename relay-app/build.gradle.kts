@@ -12,18 +12,23 @@ tasks.bootRun {
 dependencies {
     implementation(project(":relay-core"))
 
+    // 공통
     implementation("org.springframework.boot:spring-boot-starter")
     implementation("org.jetbrains.kotlin:kotlin-reflect")
+    implementation("org.springframework:spring-tx")
+    implementation("io.github.oshai:kotlin-logging-jvm:8.0.4")
+
+    // 웹
     implementation("org.springframework.boot:spring-boot-starter-webmvc")
     implementation("org.springframework.boot:spring-boot-starter-validation")
+    implementation("org.springframework.boot:spring-boot-starter-websocket")
     implementation("tools.jackson.module:jackson-module-kotlin")
-    implementation("io.github.oshai:kotlin-logging-jvm:8.0.4")
-    implementation("org.springframework:spring-tx")
+    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
+
+    // 보안
     implementation("org.springframework.boot:spring-boot-starter-security")
     implementation("org.springframework.boot:spring-boot-starter-session-data-redis")
-    implementation("org.springframework.boot:spring-boot-starter-websocket")
     implementation("org.springframework.security:spring-security-messaging")
-    implementation("org.springdoc:springdoc-openapi-starter-webmvc-ui:3.2.1")
 
     // 모니터링
     implementation("org.springframework.boot:spring-boot-starter-actuator")
