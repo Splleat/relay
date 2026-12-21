@@ -19,7 +19,7 @@
 
 - Kotlin, Spring Boot 4, Spring Security, Spring Session, Spring Data JPA, Flyway, MySQL, Redis, WebSocket(STOMP), Cloudflare R2
 - React, TypeScript
-- Docker Compose, GitHub Actions, Google Cloud Platform, Cloudflare Tunnel
+- Docker Compose, GitHub Actions, Google Cloud Platform, Nginx
 
 ## 구조
 
@@ -29,7 +29,7 @@
 | `relay-app` | REST API, WebSocket, 인증 설정 |
 | `relay-web` | React 프론트엔드 |
 
-![아키텍처](docs/relay.jpg)
+<img src="docs/relay.jpg" alt="아키텍처" width="800">
 
 프론트엔드와 API를 같은 도메인에서 제공합니다. 그래서 CORS 설정 없이 세션 쿠키와 CSRF 토큰을 그대로 사용합니다.
 

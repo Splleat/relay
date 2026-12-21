@@ -22,17 +22,6 @@ services:
     ports:
       - "127.0.0.1:${REDIS_PORT}:6379"
 
-  cloudflared:
-    image: cloudflare/cloudflared:2026.11.2
-    <<: *common
-    command: tunnel --no-autoupdate run
-    environment:
-      TUNNEL_TOKEN: ${TUNNEL_TOKEN}
-    depends_on:
-      - web
-    networks:
-      - relay-network
-
   alloy:
     image: grafana/alloy:v1.23.0
     <<: *common
@@ -63,7 +52,11 @@ services:
     <<: *common
     container_name: web
     ports:
-      - "127.0.0.1:80:80"
+      - "80:80"
+      - "443:443"
+    volumes:
+      # live/는 archive/를 가리키는 링크라 디렉터리 전체를 마운트
+      - /etc/letsencrypt:/etc/letsencrypt:ro
     depends_on:
       - app
     networks:
