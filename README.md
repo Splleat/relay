@@ -5,7 +5,7 @@
 - 서비스: https://relay.splleat.com
 - API 문서: https://relay.splleat.com/swagger-ui/index.html
 
-<img src="docs/dm.png" alt="DM" width="800">
+<img src="docs/img/dm.png" alt="DM" width="800">
 
 ## 주요 기능
 
@@ -29,9 +29,13 @@
 | `relay-app` | REST API, WebSocket, 인증 설정 |
 | `relay-web` | React 프론트엔드 |
 
-<img src="docs/relay.jpg" alt="아키텍처" width="800">
+<img src="docs/img/relay.jpg" alt="아키텍처" width="800">
 
 프론트엔드와 API를 같은 도메인에서 제공합니다. 그래서 CORS 설정 없이 세션 쿠키와 CSRF 토큰을 그대로 사용합니다.
+
+## 문제 해결 기록
+
+- [모든 API 호출이 300ms나 걸린 이유](docs/01-slow-api-response.md)
 
 ## 로컬 실행
 
